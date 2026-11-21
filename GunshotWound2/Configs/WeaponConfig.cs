@@ -140,6 +140,11 @@ namespace GunshotWound2.Configs {
                     logger.WriteWarning($"{weapon.Key} has invalid TakedownWound {weapon.TakedownWound}");
                 }
 
+                if (!string.IsNullOrEmpty(weapon.TangentialWound)
+                    && !mainConfig.woundConfig.Wounds.ContainsKey(weapon.TangentialWound)) {
+                    logger.WriteWarning($"{weapon.Key} has invalid TangentialWound {weapon.TangentialWound}");
+                }
+
                 bool isValidArmor = string.IsNullOrEmpty(weapon.SafeArmorLevel)
                                     || Array.Exists(mainConfig.armorConfig.Levels, x => x.Key == weapon.SafeArmorLevel);
 
