@@ -118,6 +118,14 @@ Wounds.Gsw.Perforating,Perforating GSW,Сквозное огнестрельно
 Wounds.Gsw.Lacerating,Lacerating GSW,Рваное огнестрельное ранение,Fleischwunde durch Schussverletzung,,Szarpana rana postrzałowa,,,Herida de bala lacerante,Rivsår skottsår,裂創性銃創,撕裂性槍傷,撕裂性枪伤,,Repeytynyt ampumahaava
 Wounds.Gsw.Avulsive,Avulsion GSW,Огнестрельное ранение с отрывом тканей,Ausriss-Schussverletzung,,Rana postrzałowa typu awulsyjnego,,,Herida de bala con desgarro,Avulsions skottsår,剥離性銃創,撕脱性槍傷,撕脱性枪伤,,Avulsio ampumahaava
 ,,,,,,,,,,,,,,
+Wounds.Burn.Flash,Flash burn,Ожог вспышкой,,,,,,,,,,,,
+Wounds.Burn.Thermal,Thermal burn,Термический ожог,,,,,,,,,,,,
+Wounds.Burn.Deep,Deep burn,Глубокий ожог,,,,,,,,,,,,
+Wounds.Energy.PlasmaFlash,Plasma flash burn,Ожог плазменной вспышкой,,,,,,,,,,,,
+Wounds.Energy.PlasmaBurn,Plasma blast injury,Плазменная взрывная травма,,,,,,,,,,,,
+Wounds.Energy.Perforation,Beam perforation,Сквозное лучевое ранение,,,,,,,,,,,,
+Wounds.Energy.Avulsion,Thermal avulsion,Термическое ранение с отрывом тканей,,,,,,,,,,,,
+,,,,,,,,,,,,,,
 Wounds.Cut.Incised,Incised wound,Резаная рана,Schnittwunde,,Rana cięta,,Incisão,Herida cortante,Inskuret sår,切創,切割傷,切割伤,,Viiltohaava
 Wounds.Cut.DeepIncised,Deep incised wound,Глубокая резаная рана,Tiefe Schnittwunde,,Głęboka rana cięta,,Incisão Profunda,Herida con incisión profunda,Djupt inskuret sår,深部切創,深切割傷,深切割伤,,Syvä viiltohaava
 Wounds.Cut.Slash,Slash wound,Секущая рана,Schnittwunde,,Rana cięto-szarpana,,Corte,Herida por corte,Snitsår,擦過傷,劃傷,划伤,,Viiltohaava

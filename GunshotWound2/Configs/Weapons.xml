@@ -38,7 +38,6 @@
         <Props Hashes="PETROLCAN;DIGISCANNER;BRIEFCASE;BRIEFCASE_02;BRIEFCASE_03;ACIDPACKAGE;HAZARDCAN;METALDETECTOR;FERTILIZERCAN;GARBAGEBAG;HANDCUFFS;NEWSPAPER"/>
         <Sharks Hashes="TIGER_SHARK;HAMMERHEAD_SHARK;KILLER_WHALE;"/>
         <Animals Hashes="ANIMAL;SMALL_DOG;ANIMAL_RETRIEVER;COUGAR;COYOTE;CAT;HEN;RABBIT;PIG;BOAR;COW;DEER;"/>
-        <RayGuns Hashes="RAYPISTOL;RAYCARBINE;RAYMINIGUN;"/>
         <Misc Hashes="EXHAUSTION;BLEEDING;DROWNING;DROWNING_IN_VEHICLE;966099553;BIRD_CRAP;"/>
     </IgnoreSet>
 
@@ -489,6 +488,55 @@
                 <Wound Key="LaceratingGsw" Weight="10"/>
             </Wounds>
         </Railguns>
+
+        <!-- ENERGY WEAPONS. Vanilla damage is fully replaced by GSW2, so DamageMult is tuned to fire rate.
+             Vests: ballistic ratings do not cover heat, so SafeArmorLevel is high. -->
+
+        <!-- Up-n-Atomizer: slow, explosive plasma pulse. Knockback stays vanilla. -->
+        <EnergyPistol ShortDesc="Plasma Pulse"
+                      DamageMult="1.0" BleedMult="0.1" PainMult="1.2" ChanceToCauseTrauma="0.3"
+                      SafeArmorLevel="TypeIII" ArmorDamage="6" HelmetSafeChance="0.3">
+            <Hashes Hashes="RAYPISTOL;"/>
+            <TakedownWound Key="MediumBruise"/>
+            <TangentialWound Key="PlasmaFlash"/>
+            <Wounds>
+                <Wound Key="HeavyBruise" Weight="30"/>
+                <Wound Key="PlasmaBurn" Weight="30"/>
+                <Wound Key="PlasmaFlash" Weight="20"/>
+                <Wound Key="BluntHematoma" Weight="20"/>
+            </Wounds>
+        </EnergyPistol>
+
+        <!-- Unholy Hellbringer: plasma machine gun, ~12 hits/s, comparable to 5.56 rifles -->
+        <EnergyCarbine ShortDesc="Plasma Beam"
+                       DamageMult="1.0" BleedMult="0.15" PainMult="1.2" ChanceToCauseTrauma="0.35"
+                       SafeArmorLevel="Special" ArmorDamage="3" HelmetSafeChance="0.1">
+            <Hashes Hashes="RAYCARBINE;"/>
+            <TakedownWound Key="HeavyBruise"/>
+            <TangentialWound Key="FlashBurn"/>
+            <Wounds>
+                <Wound Key="BeamPerforation" Weight="35"/>
+                <Wound Key="DeepBurn" Weight="30"/>
+                <Wound Key="ThermalAvulsion" Weight="20"/>
+                <Wound Key="ThermalBurn" Weight="15"/>
+            </Wounds>
+        </EnergyCarbine>
+
+        <!-- Widowmaker: ~50 hits/s, so per-hit values are tiny and damage comes from accumulation -->
+        <EnergyMinigun ShortDesc="Rapid Plasma"
+                       DamageMult="0.4" BleedMult="0.1" PainMult="0.5" ChanceToCauseTrauma="0.1"
+                       SafeArmorLevel="Special" ArmorDamage="1" HelmetSafeChance="0.15">
+            <Hashes Hashes="RAYMINIGUN;"/>
+            <TakedownWound Key="HeavyBruise"/>
+            <TangentialWound Key="FlashBurn"/>
+            <Wounds>
+                <Wound Key="BeamPerforation" Weight="40"/>
+                <Wound Key="ThermalBurn" Weight="30"/>
+                <Wound Key="FlashBurn" Weight="15"/>
+                <Wound Key="DeepBurn" Weight="10"/>
+                <Wound Key="ThermalAvulsion" Weight="5"/>
+            </Wounds>
+        </EnergyMinigun>
 
         <!-- Other ammo
         

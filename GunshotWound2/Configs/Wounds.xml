@@ -86,5 +86,23 @@
         <Wound Key="AvulsiveGsw" LocKey="Wounds.Gsw.Avulsive"
                CanCauseTrauma="TRUE"
                Damage="8" Pain="90" Bleed="0.2"/>
+
+        <!-- Energy weapons: blast + flash (Up-n-Atomizer). Blunt, so blunt trauma tables apply (concussion, ribs) -->
+        <Wound Key="PlasmaFlash" LocKey="Wounds.Energy.PlasmaFlash" IsBlunt="TRUE"
+               CanCauseTrauma="FALSE" Damage="2" Pain="20" Bleed="0.0"/>
+        <Wound Key="PlasmaBurn" LocKey="Wounds.Energy.PlasmaBurn" IsBlunt="TRUE"
+               CanCauseTrauma="TRUE" Damage="3" Pain="35" Bleed="0.0"/>
+
+        <!-- Energy weapons: beam / thermal (Hellbringer, Widowmaker). Cauterized, almost no bleeding -->
+        <Wound Key="FlashBurn" LocKey="Wounds.Burn.Flash"
+               CanCauseTrauma="FALSE" Damage="2" Pain="20" Bleed="0.0"/>
+        <Wound Key="ThermalBurn" LocKey="Wounds.Burn.Thermal"
+               CanCauseTrauma="FALSE" Damage="3" Pain="40" Bleed="0.0"/>
+        <Wound Key="DeepBurn" LocKey="Wounds.Burn.Deep"
+               CanCauseTrauma="TRUE" Damage="5" Pain="30" Bleed="0.0"/>
+        <Wound Key="BeamPerforation" LocKey="Wounds.Energy.Perforation"
+               CanCauseTrauma="TRUE" Damage="4" Pain="35" Bleed="0.01"/>
+        <Wound Key="ThermalAvulsion" LocKey="Wounds.Energy.Avulsion"
+               CanCauseTrauma="TRUE" Damage="8" Pain="80" Bleed="0.03"/>
     </Wounds>
 </WoundConfig>
