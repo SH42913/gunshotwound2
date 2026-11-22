@@ -168,46 +168,43 @@ Re-pack only (needs a fresh `bin\…` output): `msbuild GunshotWound2\GunshotWou
 ### Menu
 
 The in-game menu is a **utility, not an ECS feature**: it has no systems or components and lives in
-`GunshotWound2/Menu/`.
-It is split into three layers, so the UI library can be replaced per platform (e.g. a future RagePluginHook build with
-RAGENativeUI):
+`GunshotWound2/Menu/`. Pages are LemonUI menus directly (no own UI abstraction).
 
-1. **Model** (`Menu/Model/`, namespace `GunshotWound2.Menu.Model`) – plain C#, no GTA / LemonUI types:
-    - `IMenuPage` – `Title` + `Build(IMenuBuilder)`. The backend calls `Build` every time the page is shown (opening,
-      entering a submenu, going back) and on `Refresh()`, so a page always reads the current game state.
-   - `IMenuBuilder` – `AddButton`, `AddSubmenu`, `AddCheckbox`, `AddSeparator`, `AddLabel` (informational item without
-     action).
-    - `IMenuBackend : IDisposable` – `IsVisible`, `Open`, `Close`, `Refresh`, `Process` (every frame). Implementations
-      log errors instead of throwing.
-    - `NullMenuBackend` – used when the UI library can't be loaded: the menu never opens, the rest of the mod keeps
-      working.
-2. **Service and pages** (`Menu/MenuService.cs`, `Menu/Pages/`) – use only the model and domain actions of the mod (
-   feature methods, ECS requests).
-    - `MenuService(SharedData)` creates the backend via `MenuBackendFactory`, creates the root `MainMenuPage`, registers
-      `MenuKey` / `MenuGamepad` (layer `Menu`) and refreshes the visible page when the pause state changes.
-    - The entry point only creates the service after configs are loaded, calls `menuService.Update()` every frame (
-      before the paused-ECS block, so the menu works while the mod is paused and requests from menu items are handled in
-      the same frame) and disposes it on abort.
-   - `Update()` closes the menu when the player can't see it (cutscene, lost control, death), rebuilds the visible page
-     twice per second (game state may change while it's shown) and processes the backend.
-3. **Backend** (`Compat/Menu/`, namespace `GunshotWound2.Compat`) – the only place that references LemonUI:
-    - `LemonUiMenuBackend` – standard LemonUI pipeline: one `ObjectPool`, `pool.Process()` every frame, a `NativeMenu`
-      per page, pages are (re)built in the `Opening` event, submenus are built lazily.
-    - `MenuBackendFactory.LemonUI.cs` – creates the backend in a `[MethodImpl(NoInlining)]` method inside `try/catch`,
-      so a missing or incompatible `LemonUI.SHVDN3.dll` falls back to `NullMenuBackend` with an error in the log.
-    - Both files are included in `.csproj` only for SHVDN targets (`Condition` on `$(ShvdnTarget)`). The namespace is
-      `GunshotWound2.Compat` (not `Compat.Menu`), otherwise `Menu` inside it would resolve to itself.
+- **LemonUI is a hard dependency** of the mod. SHVDN looks for scripts via `Assembly.GetTypes()`, which loads every
+  type of the assembly, and the pages derive from `LemonUI.Menus.NativeMenu`, so without `LemonUI.SHVDN3.dll`
+  SHVDN can't load `GunshotWound2.dll` at all. Making the menu optional would need a separate assembly loaded by the
+  mod itself, so the menu code isn't isolated from the entry point.
+- The entry point creates `MenuService` as the last step of the start (after all cheats are registered) inside
+  `try/catch`: an initialization error only disables the menu (`menuService == null` + the exception in the log).
+  Then it calls `menuService?.Update()` every frame and `menuService?.Dispose()` on cleanup.
+- `MenuService` – one LemonUI `ObjectPool` with all pages, registers `MenuKey` / `MenuGamepad` (layer `Menu`) after
+  the pages are built. `Update()` closes the menu when the player can't see it (cutscene, lost control, death),
+  refreshes the visible page twice per second of real time (`Environment.TickCount`, independent of `Game.TimeScale`)
+  and on pause state change, and calls `pool.Process()`. When the pause starts while a page with
+  `isAvailableOnPause == false` is shown, the service returns to the main page (muting the closing sound of the
+  page). `pool.Process()`, `Toggle()` and the pause handler catch exceptions, log them and close the menu, so the
+  menu never stops the mod. The entry point calls `Update()` before
+  the paused-ECS block, so the menu works while the mod is paused and requests from menu items are handled in the same
+  frame.
+- `MenuPage : NativeMenu` – base class of pages (`Menu/Pages/`). A page passes its subtitle and description (shown on
+  its submenu item in the parent page) to the base constructor, creates its items **once** in the constructor
+  (`AddButton`, `AddLabel`, `AddPage` for a submenu) and overrides `Refresh()` to update their properties (`Enabled`,
+  `Description`, `AltTitle`). `Refresh()` runs on `Opening` and periodically while the page is shown. Don't recreate
+  items in `Refresh()` of a visible page: restoring the selection after `Clear()` goes through
+  `NativeMenu.SelectedIndex`, whose setter plays a sound. Item actions and `Refresh()` are wrapped in `try/catch` with
+  logging.
+- Pause: a page passes `availableOnPause: false` to the base constructor if it runs gameplay actions, a single
+  gameplay button on an available page (e.g. Helmet on the main page) passes it to `AddButton`. The base class then
+  disables such items while the mod is paused (description becomes `MenuUnavailableOnPause`) and restores them
+  after, before calling `Refresh()`, so pages don't toggle such items themselves; `Refresh()` checks the protected
+  `IsPaused` to skip updating a description that the base class has replaced.
 
-**Adding a page:** implement `IMenuPage` in `Menu/Pages/`, take `SharedData` (and `MenuService` if needed) in the
-constructor, add it from a parent page via `builder.AddSubmenu(page, description)`.
-Localized texts are new `Menu*` keys in `GunshotWound2.csv` plus fields in `LocaleConfig`. Disable gameplay actions
-while the mod is paused (`sharedData.pauseService.State`).
+**Adding a page:** derive from `MenuPage` in `Menu/Pages/`, create items in the constructor, update them in
+`Refresh()`, add it from a parent page via `AddPage(page)`; pass the description and `availableOnPause: false` (if
+the page does gameplay actions) to the base constructor. Localized texts are new `Menu*` keys in `GunshotWound2.csv`
+plus fields in `LocaleConfig`.
 
-**Cheats page:** `CheatsPage` is built from `CheatListener.Cheats` (button label = cheat code, activation via
-`CheatListener.Activate`), so every cheat registered with `cheatListener.Register(...)` appears in the menu
-automatically — in a Debug build including the `#if DEBUG` ones.
-
-**Adding a backend for a new target:** implement `IMenuBackend` in `Compat/Menu/` and provide a `MenuBackendFactory`
-with the same `Create(string bannerTitle, ILogger logger)` API, both included in `.csproj` with that target's
-`Condition`. Nothing in `Menu/` changes.
+**Cheats page:** `CheatsPage` is built once in its constructor from `CheatListener.Cheats` (button label = cheat code,
+activation via `CheatListener.Activate`), so every cheat registered with `cheatListener.Register(...)` before the menu
+is created appears in the menu automatically — in a Debug build including the `#if DEBUG` ones.
 

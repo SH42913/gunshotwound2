@@ -1,56 +1,31 @@
 namespace GunshotWound2.Menu.Pages {
     using Configs;
     using GTA;
-    using Model;
+    using LemonUI.Menus;
     using PlayerFeature;
 
-    public sealed class MainMenuPage : IMenuPage {
-        private readonly SharedData sharedData;
-        private readonly MenuService menuService;
-        private readonly ExaminePage examinePage;
-        private readonly GiveUpPage giveUpPage;
-        private readonly CheatsPage cheatsPage;
-        private readonly AboutPage aboutPage;
+    public sealed class MainMenuPage : MenuPage {
+        private readonly NativeItem statusItem;
+        private readonly NativeItem helmetItem;
 
-        public string Title => sharedData.localeConfig.MenuMainTitle;
+        public MainMenuPage(SharedData sharedData) : base(sharedData, sharedData.localeConfig.MenuMainTitle) {
+            LocaleConfig locale = sharedData.localeConfig;
 
-        public MainMenuPage(SharedData sharedData, MenuService menuService) {
-            this.sharedData = sharedData;
-            this.menuService = menuService;
-            examinePage = new ExaminePage(sharedData);
-            giveUpPage = new GiveUpPage(sharedData);
-            cheatsPage = new CheatsPage(sharedData);
-            aboutPage = new AboutPage(sharedData);
+            statusItem = AddButton(locale.MenuModStatus, sharedData.pauseService.TogglePause, locale.MenuModStatusDescription);
+            AddPage(new ExaminePage(sharedData));
+            helmetItem = AddButton(locale.MenuHelmet, ToggleHelmet, availableOnPause: false);
+            AddPage(new GiveUpPage(sharedData));
+            AddPage(new CheatsPage(sharedData));
+            AddPage(new AboutPage(sharedData));
         }
 
-        public void Build(IMenuBuilder builder) {
+        protected override void Refresh() {
             LocaleConfig locale = sharedData.localeConfig;
-            bool isPaused = sharedData.pauseService.State;
+            statusItem.AltTitle = IsPaused ? locale.MenuModPaused : locale.MenuModWorking;
 
-            builder.AddButton(locale.MenuModStatus,
-                              locale.MenuModStatusDescription,
-                              sharedData.pauseService.TogglePause,
-                              rightLabel: isPaused ? locale.MenuModPaused : locale.MenuModWorking);
-
-            string pausedDescription = locale.MenuUnavailableOnPause;
-            builder.AddSubmenu(examinePage,
-                               isPaused ? pausedDescription : locale.MenuExamineDescription,
-                               enabled: !isPaused);
-
-            builder.AddButton(locale.MenuHelmet,
-                              isPaused ? pausedDescription : GetHelmetDescription(locale),
-                              ToggleHelmet,
-                              enabled: !isPaused);
-
-            builder.AddSubmenu(giveUpPage,
-                               isPaused ? pausedDescription : locale.MenuGiveUpDescription,
-                               enabled: !isPaused);
-
-            builder.AddSubmenu(cheatsPage,
-                               isPaused ? pausedDescription : locale.MenuCheatsDescription,
-                               enabled: !isPaused);
-
-            builder.AddSubmenu(aboutPage, locale.MenuAboutDescription);
+            if (!IsPaused) {
+                helmetItem.Description = GetHelmetDescription(locale);
+            }
         }
 
         private string GetHelmetDescription(LocaleConfig locale) {
@@ -64,7 +39,7 @@ namespace GunshotWound2.Menu.Pages {
 
         private void ToggleHelmet() {
             PlayerFeature.ToggleHelmet(sharedData);
-            menuService.Refresh();
+            Refresh();
         }
     }
 }

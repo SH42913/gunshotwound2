@@ -1,9 +1,8 @@
 namespace GunshotWound2.Menu.Pages {
     using System.Reflection;
     using Configs;
-    using Model;
 
-    public sealed class AboutPage : IMenuPage {
+    public sealed class AboutPage : MenuPage {
         private const string AUTHOR = "SH42913";
         private const string GITHUB_URL = "https://github.com/SH42913/gunshotwound2";
         private const string DISCORD_URL = "https://discord.gg/NSsw7cYhUR";
@@ -11,23 +10,16 @@ namespace GunshotWound2.Menu.Pages {
 
         private static readonly string VERSION = Assembly.GetExecutingAssembly().GetName().Version.ToString();
 
-        private readonly SharedData sharedData;
-
-        public string Title => sharedData.localeConfig.MenuAbout;
-
-        public AboutPage(SharedData sharedData) {
-            this.sharedData = sharedData;
-        }
-
-        public void Build(IMenuBuilder builder) {
+        public AboutPage(SharedData sharedData) : base(sharedData, sharedData.localeConfig.MenuAbout,
+                                                       sharedData.localeConfig.MenuAboutDescription) {
             LocaleConfig locale = sharedData.localeConfig;
-            builder.AddLabel(locale.MenuAboutVersion, rightLabel: VERSION);
-            builder.AddLabel(locale.MenuAboutAuthor, rightLabel: AUTHOR);
-            builder.AddLabel(locale.MenuAboutTranslation, rightLabel: locale.TranslationAuthor ?? "GSW2-community");
+            AddLabel(locale.MenuAboutVersion, altTitle: VERSION);
+            AddLabel(locale.MenuAboutAuthor, altTitle: AUTHOR);
+            AddLabel(locale.MenuAboutTranslation, altTitle: locale.TranslationAuthor ?? "GSW2-community");
 
-            builder.AddLabel(locale.MenuAboutGithub, GITHUB_URL);
-            builder.AddLabel(locale.MenuAboutDiscord, DISCORD_URL);
-            builder.AddLabel(locale.MenuAboutSupport, SUPPORT_URLS);
+            AddLabel(locale.MenuAboutGithub, GITHUB_URL);
+            AddLabel(locale.MenuAboutDiscord, DISCORD_URL);
+            AddLabel(locale.MenuAboutSupport, SUPPORT_URLS);
         }
     }
 }

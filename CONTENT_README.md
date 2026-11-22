@@ -365,7 +365,7 @@ If you want a **minimal HUD/UI**, you can set some of these flags to `FALSE` whi
 - `GetHelmetKey` – `L` + `Alt`
 - `DeathKey` – `Delete`
 - `PauseKey` – `End`
-- `MenuKey` – `F5` (opens/closes the GSW2 menu, requires LemonUI)
+- `MenuKey` – `F5` (opens/closes the GSW2 menu)
 
 To **disable** a key, you can remove its `KeyCode` or the whole element (see comment in the file).  
 Always make sure new bindings do not conflict with other mods that also use ScriptHookVDotNet hotkeys.

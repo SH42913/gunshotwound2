@@ -48,7 +48,7 @@
     Default: End on keyboard. -->
 
     <MenuKey KeyCode="F5" Modifiers=""/>
-    <!-- Opens/closes GSW2 menu: inventory, examination, helmet and pause.
+    <!-- Opens/closes GSW2 menu: mod pause, examination, helmet, give up, cheats and about.
     Requires LemonUI.SHVDN3.dll in the scripts folder.
     Default: F5 on keyboard. -->
 

@@ -1,25 +1,15 @@
 namespace GunshotWound2.Menu.Pages {
     using Configs;
     using HealthFeature;
-    using Model;
 
-    public sealed class GiveUpPage : IMenuPage {
-        private readonly SharedData sharedData;
-
-        public string Title => sharedData.localeConfig.MenuGiveUp;
-
-        public GiveUpPage(SharedData sharedData) {
-            this.sharedData = sharedData;
-        }
-
-        public void Build(IMenuBuilder builder) {
+    public sealed class GiveUpPage : MenuPage {
+        public GiveUpPage(SharedData sharedData)
+                : base(sharedData, sharedData.localeConfig.MenuGiveUp, sharedData.localeConfig.MenuGiveUpDescription,
+                       availableOnPause: false) {
             LocaleConfig locale = sharedData.localeConfig;
-
-            bool isPaused = sharedData.pauseService.State;
-            builder.AddButton(locale.MenuGiveUpConfirm,
-                              isPaused ? locale.MenuUnavailableOnPause : locale.MenuGiveUpDescription,
-                              () => HealthFeature.KillPlayer(sharedData, locale.GiveUpDeathReason),
-                              enabled: !isPaused);
+            AddButton(locale.MenuGiveUpConfirm,
+                      () => HealthFeature.KillPlayer(sharedData, locale.GiveUpDeathReason),
+                      locale.MenuGiveUpDescription);
         }
     }
 }

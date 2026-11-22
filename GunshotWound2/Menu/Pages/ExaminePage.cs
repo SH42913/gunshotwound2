@@ -1,27 +1,24 @@
 namespace GunshotWound2.Menu.Pages {
     using Configs;
-    using Model;
+    using LemonUI.Menus;
     using PedsFeature;
     using PlayerFeature;
 
-    public sealed class ExaminePage : IMenuPage {
-        private readonly SharedData sharedData;
+    public sealed class ExaminePage : MenuPage {
+        private readonly NativeItem closestPedItem;
 
-        public string Title => sharedData.localeConfig.MenuExamine;
-
-        public ExaminePage(SharedData sharedData) {
-            this.sharedData = sharedData;
+        public ExaminePage(SharedData sharedData)
+                : base(sharedData, sharedData.localeConfig.MenuExamine, sharedData.localeConfig.MenuExamineDescription,
+                       availableOnPause: false) {
+            LocaleConfig locale = sharedData.localeConfig;
+            AddButton(locale.MenuExamineSelf, () => PlayerFeature.CheckPlayer(sharedData));
+            closestPedItem = AddButton(locale.MenuExamineClosest, () => PedsFeature.CheckClosestPed(sharedData));
         }
 
-        public void Build(IMenuBuilder builder) {
-            LocaleConfig locale = sharedData.localeConfig;
-            builder.AddButton(locale.MenuExamineSelf, null, () => PlayerFeature.CheckPlayer(sharedData));
-
+        protected override void Refresh() {
             bool hasClosestPed = sharedData.TryGetClosestPedEntity(out _, out _);
-            builder.AddButton(locale.MenuExamineClosest,
-                              hasClosestPed ? null : locale.MenuNoClosestPed,
-                              () => PedsFeature.CheckClosestPed(sharedData),
-                              enabled: hasClosestPed);
+            closestPedItem.Enabled = hasClosestPed;
+            closestPedItem.Description = hasClosestPed ? string.Empty : sharedData.localeConfig.MenuNoClosestPed;
         }
     }
 }

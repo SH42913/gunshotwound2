@@ -1,27 +1,24 @@
 namespace GunshotWound2.Menu {
     using System;
-    using Compat;
     using Configs;
-    using Model;
+    using LemonUI;
     using Pages;
     using Utils;
 
     public sealed class MenuService : IDisposable {
-        private const string BANNER_TITLE = "GSW2";
-        private const float REFRESH_INTERVAL_IN_SEC = 0.5f;
+        public const string BANNER_TITLE = "GSW2";
+        private const int REFRESH_INTERVAL_IN_MS = 500;
 
         private readonly SharedData sharedData;
-        private readonly IMenuBackend backend;
-        private readonly IMenuPage rootPage;
+        private readonly ObjectPool pool = [];
+        private readonly MainMenuPage mainPage;
 
-        private float timeToRefresh;
-
-        public bool IsVisible => backend.IsVisible;
+        private int nextRefreshTime;
 
         public MenuService(SharedData sharedData) {
             this.sharedData = sharedData;
-            backend = MenuBackendFactory.Create(BANNER_TITLE, sharedData.logger);
-            rootPage = new MainMenuPage(sharedData, this);
+            mainPage = new MainMenuPage(sharedData);
+            Register(mainPage);
 
             MainConfig mainConfig = sharedData.mainConfig;
             sharedData.inputListener.RegisterHotkey(mainConfig.MenuKey, Toggle, InputListener.InputLayer.Menu);
@@ -29,55 +26,101 @@ namespace GunshotWound2.Menu {
             sharedData.pauseService.PauseStateChanged += OnPauseStateChanged;
         }
 
-        public void Toggle() {
-            if (IsVisible) {
-                Close();
-            } else {
-                Open();
-            }
-        }
-
-        public void Open() {
-            if (sharedData.PlayerIsInitialized()) {
-                backend.Open(rootPage);
-                timeToRefresh = REFRESH_INTERVAL_IN_SEC;
-            }
-        }
-
-        public void Close() {
-            backend.Close();
-        }
-
-        public void Refresh() {
-            backend.Refresh();
-        }
-
         // Must be called once per frame
         public void Update() {
             // Covers cutscenes, lost control of the character and death of the player
-            if (IsVisible && !sharedData.PlayerIsInitialized()) {
-                Close();
+            if (pool.AreAnyVisible && !sharedData.PlayerIsInitialized()) {
+                pool.HideAll();
             }
 
-            if (IsVisible) {
-                timeToRefresh -= sharedData.deltaTime;
-                if (timeToRefresh <= 0f) {
-                    timeToRefresh = REFRESH_INTERVAL_IN_SEC;
-                    Refresh();
-                }
+            if (pool.AreAnyVisible && unchecked(Environment.TickCount - nextRefreshTime) >= 0) {
+                Refresh();
             }
 
-            backend.Process();
+            try {
+                pool.Process();
+            } catch (Exception exception) {
+                HandleException(nameof(Update), exception);
+            }
         }
 
         public void Dispose() {
             sharedData.pauseService.PauseStateChanged -= OnPauseStateChanged;
-            backend.Dispose();
+            pool.HideAll();
         }
 
-        // Menu works while the mod is paused, pages show the mod status, so rebuild the visible page
+        private void Toggle() {
+            try {
+                if (pool.AreAnyVisible) {
+                    pool.HideAll();
+                } else if (sharedData.PlayerIsInitialized()) {
+                    mainPage.Visible = true;
+                    ScheduleRefresh();
+                }
+            } catch (Exception exception) {
+                HandleException(nameof(Toggle), exception);
+            }
+        }
+
+        private void Refresh() {
+            ScheduleRefresh();
+            if (TryGetVisiblePage(out MenuPage page)) {
+                page.SafeRefresh();
+            }
+        }
+
+        private void ScheduleRefresh() {
+            nextRefreshTime = unchecked(Environment.TickCount + REFRESH_INTERVAL_IN_MS);
+        }
+
+        private bool TryGetVisiblePage(out MenuPage visiblePage) {
+            foreach (IProcessable processable in pool) {
+                if (processable is MenuPage { Visible: true } page) {
+                    visiblePage = page;
+                    return true;
+                }
+            }
+
+            visiblePage = null;
+            return false;
+        }
+
+        private void Register(MenuPage page) {
+            pool.Add(page);
+            foreach (MenuPage subPage in page.GetSubPages()) {
+                Register(subPage);
+            }
+        }
+
         private void OnPauseStateChanged(bool isPaused) {
-            Refresh();
+            try {
+                if (isPaused && TryGetVisiblePage(out MenuPage page) && !page.isAvailableOnPause) {
+                    ReturnToMainPage(page);
+                } else {
+                    Refresh();
+                }
+            } catch (Exception exception) {
+                HandleException(nameof(OnPauseStateChanged), exception);
+            }
+        }
+
+        // Opening of the main page refreshes it
+        private void ReturnToMainPage(MenuPage page) {
+            // Mutes the closing sound of the page, otherwise it plays together with the opening sound of the main page
+            Sound closeSound = page.SoundClose;
+            page.SoundClose = null;
+            try {
+                page.Visible = false;
+            } finally {
+                page.SoundClose = closeSound;
+            }
+
+            mainPage.Visible = true;
+        }
+
+        private void HandleException(string where, Exception exception) {
+            sharedData.logger.WriteError($"{nameof(MenuService)} failed in {where}: {exception}");
+            pool.HideAll();
         }
     }
 }

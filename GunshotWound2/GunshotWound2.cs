@@ -144,7 +144,6 @@ namespace GunshotWound2 {
                 ClearExceptionLog();
                 WhenConfigLoadedActions();
                 RegisterSystems();
-                menuService = new MenuService(sharedData);
             } catch (Exception e) {
                 HandleRuntimeException(e);
                 Abort();
@@ -168,6 +167,12 @@ namespace GunshotWound2 {
                 //
             });
 #endif
+
+            try {
+                menuService = new MenuService(sharedData);
+            } catch (Exception exception) {
+                sharedData.logger.WriteError($"GSW2 menu is disabled: it failed to initialize.\n{exception}");
+            }
 
             sharedData.logger.WriteInfo("GSW2 has started");
             isStarted = true;
@@ -200,7 +205,7 @@ namespace GunshotWound2 {
         #region TICK
         private void GunshotWoundTick() {
             ProcessGamepadInput();
-            menuService.Update();
+            menuService?.Update();
 
             if (!sharedData.pauseService.State) {
 #if GSW_PROFILING

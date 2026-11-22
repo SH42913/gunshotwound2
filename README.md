@@ -24,10 +24,11 @@ If you want **grounded, punishing gunplay** that rewards good tactics and medica
 1. **Install prerequisites**
    - Install **[Script Hook V](http://www.dev-c.com/gtav/scripthookv/)**.
    - Install the **[Script Hook V .NET Enhanced](https://github.com/Chiheb-Bacha/ScriptHookVDotNetEnhanced/releases)** build.
-   - Install **[LemonUI](https://github.com/LemonUIbyLemon/LemonUI/releases) 2.2 or newer**: `LemonUI.SHVDN3.dll` goes
+   - Install **[LemonUI](https://github.com/LemonUIbyLemon/LemonUI/releases) 2.2 or newer** (required, GSW2 doesn't
+     start without it): `LemonUI.SHVDN3.dll` goes
      directly into your GTA V `scripts` folder (not into `scripts\GSW2`). The OpenIV package installs it there for you.
-     Keep only one copy of `LemonUI.SHVDN3.dll` under `scripts` — an outdated copy left by another mod can break the
-     GSW2 menu.
+     Keep only one copy of `LemonUI.SHVDN3.dll` under `scripts` — an outdated copy left by another mod can break
+     GSW2.
 2. **Download GSW2**
    - Grab the latest GSW2 release archive.
 3. **Extract the mod**
@@ -134,7 +135,7 @@ These are the **default** hotkeys (they are defined in `Configs/KeyBinds.xml` an
 - **Alt + L** – Get / remove helmet.
 - **Delete** – Kill yourself (for when you are stuck in an unrecoverable state).
 - **End** – Pause / unpause GSW2.
-- **F5** – Open / close the GSW2 menu (requires LemonUI).
+- **F5** – Open / close the GSW2 menu.
     - **Gamepad:** hold **LB** and press **D-pad Right**.
     - In the menu you can see whether GSW2 is working or paused and toggle the pause, examine yourself or the closest
       ped, get / remove a helmet, give up (same as **Delete**, with confirmation) and activate cheats.
