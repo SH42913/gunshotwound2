@@ -8,10 +8,13 @@ namespace GunshotWound2.Menu {
 
     public sealed class MenuService : IDisposable {
         private const string BANNER_TITLE = "GSW2";
+        private const float REFRESH_INTERVAL_IN_SEC = 0.5f;
 
         private readonly SharedData sharedData;
         private readonly IMenuBackend backend;
         private readonly IMenuPage rootPage;
+
+        private float timeToRefresh;
 
         public bool IsVisible => backend.IsVisible;
 
@@ -37,6 +40,7 @@ namespace GunshotWound2.Menu {
         public void Open() {
             if (sharedData.PlayerIsInitialized()) {
                 backend.Open(rootPage);
+                timeToRefresh = REFRESH_INTERVAL_IN_SEC;
             }
         }
 
@@ -53,6 +57,14 @@ namespace GunshotWound2.Menu {
             // Covers cutscenes, lost control of the character and death of the player
             if (IsVisible && !sharedData.PlayerIsInitialized()) {
                 Close();
+            }
+
+            if (IsVisible) {
+                timeToRefresh -= sharedData.deltaTime;
+                if (timeToRefresh <= 0f) {
+                    timeToRefresh = REFRESH_INTERVAL_IN_SEC;
+                    Refresh();
+                }
             }
 
             backend.Process();

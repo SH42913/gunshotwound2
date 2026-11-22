@@ -188,7 +188,8 @@ RAGENativeUI):
     - The entry point only creates the service after configs are loaded, calls `menuService.Update()` every frame (
       before the paused-ECS block, so the menu works while the mod is paused and requests from menu items are handled in
       the same frame) and disposes it on abort.
-    - `Update()` closes the menu when the player can't see it (cutscene, lost control, death) and processes the backend.
+   - `Update()` closes the menu when the player can't see it (cutscene, lost control, death), rebuilds the visible page
+     twice per second (game state may change while it's shown) and processes the backend.
 3. **Backend** (`Compat/Menu/`, namespace `GunshotWound2.Compat`) – the only place that references LemonUI:
     - `LemonUiMenuBackend` – standard LemonUI pipeline: one `ObjectPool`, `pool.Process()` every frame, a `NativeMenu`
       per page, pages are (re)built in the `Opening` event, submenus are built lazily.
