@@ -73,6 +73,11 @@
       <HintPath>$(ShvdnScriptDll)</HintPath>
       <Private>False</Private>
     </Reference>
+    <!-- LemonUI ships separately to <GTA>\scripts\ (shared location), see Build/Deploy.targets and Installer/*/assembly.xml. -->
+    <Reference Include="LemonUI.SHVDN3">
+      <HintPath>..\packages\LemonUI.SHVDN3.2.2.0\lib\net48\LemonUI.SHVDN3.dll</HintPath>
+      <Private>True</Private>
+    </Reference>
     <Reference Include="System" />
     <Reference Include="System.Core" />
     <Reference Include="System.Data" />

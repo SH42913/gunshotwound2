@@ -84,7 +84,7 @@ if (-not (Test-Path -LiteralPath $oivParent)) {
     New-Item -ItemType Directory -Path $oivParent -Force | Out-Null
 }
 
-$excludeLeafNames = @('GunshotWound2.pdb', 'Morpeh.pdb', 'WeightedRandomizer.xml', 'WeightedRandomizer.pdb')
+$excludeLeafNames = @('GunshotWound2.pdb', 'Morpeh.pdb', 'WeightedRandomizer.xml', 'WeightedRandomizer.pdb', 'LemonUI.SHVDN3.xml')
 $shipFiles = @(Get-ChildItem -LiteralPath $targetDirFull -Recurse -File |
     Where-Object { $excludeLeafNames -notcontains $_.Name })
 

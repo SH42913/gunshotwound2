@@ -728,6 +728,7 @@ Public License instead of this License.  But first, please read
     <add source="Configs\Weapons.xml">scripts\GSW2\Configs\Weapons.xml</add>
     <add source="Configs\Wounds.xml">scripts\GSW2\Configs\Wounds.xml</add>
     <add source="Morpeh.dll">scripts\GSW2\Morpeh.dll</add>
+    <add source="LemonUI.SHVDN3.dll">scripts\LemonUI.SHVDN3.dll</add>
     <add source="README.md">scripts\GSW2\README.md</add>
     <add source="WeightedRandomizer.dll">scripts\GSW2\WeightedRandomizer.dll</add>
     <add source="ScriptHookVDotNet.asi">ScriptHookVDotNet.asi</add>

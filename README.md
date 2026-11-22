@@ -24,6 +24,10 @@ If you want **grounded, punishing gunplay** that rewards good tactics and medica
 1. **Install prerequisites**
    - Install **[Script Hook V](http://www.dev-c.com/gtav/scripthookv/)**.
    - Install the **[Script Hook V .NET Enhanced](https://github.com/Chiheb-Bacha/ScriptHookVDotNetEnhanced/releases)** build.
+   - Install **[LemonUI](https://github.com/LemonUIbyLemon/LemonUI/releases) 2.2 or newer**: `LemonUI.SHVDN3.dll` goes
+     directly into your GTA V `scripts` folder (not into `scripts\GSW2`). The OpenIV package installs it there for you.
+     Keep only one copy of `LemonUI.SHVDN3.dll` under `scripts` — an outdated copy left by another mod can break the
+     GSW2 menu.
 2. **Download GSW2**
    - Grab the latest GSW2 release archive.
 3. **Extract the mod**
@@ -39,7 +43,7 @@ If you want **grounded, punishing gunplay** that rewards good tactics and medica
    - If installed correctly, GSW2 will initialize automatically in the background.
    - You'll see greeting notification when GSW2 will be ready to play.
 
-If the mod doesn’t seem to start, double‑check ScriptHookVDotNet Enhanced is installed, 
+If the mod doesn’t seem to start, double‑check ScriptHookVDotNet Enhanced and LemonUI are installed,
 and verify there are no startup errors in your ScriptHookVDotNet logs.
 
 ---

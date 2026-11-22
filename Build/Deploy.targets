@@ -4,7 +4,8 @@
     <PropertyGroup>
       <_GtaGameDir Condition="'$(ShvdnTarget)' == 'Nightly'">$(GtaGameDir_Nightly)</_GtaGameDir>
       <_GtaGameDir Condition="'$(_GtaGameDir)' == ''">$(GtaGameDir_Enhanced)</_GtaGameDir>
-      <_GtaDeployDir>$(_GtaGameDir.TrimEnd('\'))\scripts\GSW2\</_GtaDeployDir>
+      <_GtaScriptsDir>$(_GtaGameDir.TrimEnd('\'))\scripts\</_GtaScriptsDir>
+      <_GtaDeployDir>$(_GtaScriptsDir)GSW2\</_GtaDeployDir>
       <_GameDeployReady Condition="'$(_GtaGameDir)' != '' and Exists('$(_GtaGameDir)')">true</_GameDeployReady>
     </PropertyGroup>
 
@@ -19,12 +20,21 @@
     <MakeDir Directories="$(_GtaDeployDir)"
              Condition="'$(_GameDeployReady)' == 'true'" />
 
+    <!-- Shared libraries go to <GTA>\scripts\ (not scripts\GSW2\): SHVDN resolves a dependency by the first
+         matching file name anywhere under scripts\, so a second copy next to the mod could shadow or be shadowed. -->
     <ItemGroup Condition="'$(_GameDeployReady)' == 'true'">
-      <_DeployFile Include="$(TargetDir)**\*.*" />
+      <_SharedScriptsFile Include="$(TargetDir)LemonUI.SHVDN3.dll" />
+      <_DeployExclude Include="$(TargetDir)LemonUI.SHVDN3.*" />
+      <_DeployFile Include="$(TargetDir)**\*.*" Exclude="@(_DeployExclude)" />
     </ItemGroup>
 
     <Copy SourceFiles="@(_DeployFile)"
           DestinationFiles="@(_DeployFile->'$(_GtaDeployDir)%(RecursiveDir)%(Filename)%(Extension)')"
+          SkipUnchangedFiles="true"
+          Condition="'$(_GameDeployReady)' == 'true'" />
+
+    <Copy SourceFiles="@(_SharedScriptsFile)"
+          DestinationFolder="$(_GtaScriptsDir)"
           SkipUnchangedFiles="true"
           Condition="'$(_GameDeployReady)' == 'true'" />
   </Target>

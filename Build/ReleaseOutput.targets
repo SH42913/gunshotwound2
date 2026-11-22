@@ -8,6 +8,7 @@
     <ItemGroup>
       <_StripShipFile Include="$(TargetDir)*.pdb" />
       <_StripShipFile Include="$(TargetDir)WeightedRandomizer.xml" />
+      <_StripShipFile Include="$(TargetDir)LemonUI.SHVDN3.xml" />
     </ItemGroup>
     <Delete Files="@(_StripShipFile)" TreatErrorsAsWarnings="true" />
   </Target>

@@ -6,6 +6,7 @@
 - **Game**: Grand Theft Auto V, single-player
 - **Scripting bridge**: `ScriptHookV` + **ScriptHookVDotNet Enhanced** for day-to-day builds (SHVDN Nightly optional)
 - **ECS framework**: Embedded fork of `Morpeh` ECS (included in this repo)
+- **Menu UI**: `LemonUI.SHVDN3` 2.2.0 (NuGet, `packages.config`), shipped as a separate DLL
 
 ### Repository / folder layout (summary)
 
@@ -39,6 +40,24 @@ References from the restored folder (`Private=False`, not copied to `scripts\GSW
 - **Enhanced** — `ScriptHookVDotNet.asi` (API) + `ScriptHookVDotNet3.dll`
 - **Nightly** — `ScriptHookVDotNet.dll` (API reference at build time only) + `ScriptHookVDotNet3.dll`; OIV ships `ScriptHookVDotNet-Loader.asi` + `ScriptHookVDotNet3.dll`
 
+### NuGet packages (`packages.config`)
+
+`GunshotWound2/packages.config` → `packages\` (gitignored): `WeightedRandomizer`, `LemonUI.SHVDN3`. Rider / Visual
+Studio
+restore them automatically; `dotnet msbuild -t:restore` does **not** restore `packages.config` projects. Without an IDE
+use
+`nuget restore GunshotWound2.sln`, or unpack the `.nupkg` from nuget.org into `packages\<Id>.<Version>\`.
+
+`LemonUI.SHVDN3` declares a NuGet dependency on `ScriptHookVDotNet3` — it is intentionally **not** installed: the
+project
+references the pinned SHVDN binaries from `.shvdn\` (SHVDN Enhanced binds the 3.6 reference to its 3.9 API at runtime).
+
+**LemonUI location in the game**: `<game>\scripts\LemonUI.SHVDN3.dll`, **not** `scripts\GSW2\`. SHVDN loads every
+managed
+DLL under `scripts\` (recursively) and resolves a missing dependency by the first file with a matching name, ignoring
+the
+version — two copies (ours and another mod's) would shadow each other. Deploy and the OIV installer follow this rule.
+
 ### SHVDN reference assemblies (build)
 
 SHVDN **is not stored in git**. Versions are pinned in `Build/Shvdn.props`.
@@ -64,6 +83,7 @@ msbuild GunshotWound2\GunshotWound2.csproj /p:ShvdnTarget=Enhanced
 ### Deploy to game folder (iteration)
 
 After a successful **GunshotWound2** build, MSBuild copies `$(TargetDir)` to `<game>\scripts\GSW2\` when a local GTA path is configured.
+Shared libraries (`LemonUI.SHVDN3.dll`) are copied to `<game>\scripts\` instead (see `Build/Deploy.targets`).
 
 1. Copy `Build/Deploy.props.user.example` → `Build/Deploy.props.user` and set `GtaGameDir_Enhanced` / `GtaGameDir_Nightly`.
 2. Alternatively set env vars `GSW2_GTA_DIR_ENHANCED`, `GSW2_GTA_DIR_NIGHTLY`, or `GSW2_GTA_DIR`.
@@ -72,7 +92,13 @@ After a successful **GunshotWound2** build, MSBuild copies `$(TargetDir)` to `<g
 
 ### OpenIV installer (Release only)
 
-After **Release** / **Release_Nightly** build, MSBuild target **`PackOiv`** (`Build/Installer.targets`, after `StripReleaseShipArtifacts`) runs `tools/pack-oiv.ps1`: it writes `Installer\<Enhanced|Nightly>\GunshotWound2_<Enhanced|Nightly>.oiv` straight from `bin\…` plus restored `.shvdn\<Target>\<Tag>\` (same ship exclusions as Release: no PDB / `WeightedRandomizer.xml`). Paths inside the zip use a virtual `content\` tree; nothing is copied to `Installer\...\content\` on disk. `assembly.xml` in git still lists `source` paths relative to **content** (OpenIV 2.1). OpenIV Package Manager is optional.
+After **Release** / **Release_Nightly** build, MSBuild target **`PackOiv`** (`Build/Installer.targets`, after
+`StripReleaseShipArtifacts`) runs `tools/pack-oiv.ps1`: it writes
+`Installer\<Enhanced|Nightly>\GunshotWound2_<Enhanced|Nightly>.oiv` straight from `bin\…` plus restored
+`.shvdn\<Target>\<Tag>\` (same ship exclusions as Release: no PDB / `WeightedRandomizer.xml` / `LemonUI.SHVDN3.xml`;
+`LemonUI.SHVDN3.dll` is installed to `scripts\`). Paths inside the zip use a virtual `content\` tree; nothing is copied
+to `Installer\...\content\` on disk. `assembly.xml` in git still lists `source` paths relative to **content** (OpenIV
+2.1). OpenIV Package Manager is optional.
 
 Re-pack only (needs a fresh `bin\…` output): `msbuild GunshotWound2\GunshotWound2.csproj /p:Configuration=Release /t:PackOiv`.
 
