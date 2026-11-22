@@ -81,13 +81,8 @@ namespace GunshotWound2 {
                 return;
             }
 
-            if (sharedData.mainConfig.PauseKey.IsPressed(eventArgs)) {
-                sharedData.pauseService.TogglePause();
-                return;
-            }
-
-            if (isStarted && !sharedData.pauseService.State) {
-                sharedData.inputListener.ConsumeKeyUp(eventArgs);
+            if (isStarted) {
+                ProcessInputOnKeyUp(eventArgs);
             }
         }
 
@@ -183,6 +178,10 @@ namespace GunshotWound2 {
             sharedData.cameraService.useScreenEffects = sharedData.mainConfig.playerConfig.UseScreenEffects;
             sharedData.modelChecker.Init(sharedData.mainConfig);
             sharedData.mainConfig.ApplyTo(sharedData.notifier);
+
+            sharedData.inputListener.RegisterHotkey(sharedData.mainConfig.PauseKey,
+                                                    sharedData.pauseService.TogglePause,
+                                                    InputListener.InputLayer.Menu);
         }
 
         private void RegisterSystems() {
@@ -200,13 +199,14 @@ namespace GunshotWound2 {
 
         #region TICK
         private void GunshotWoundTick() {
+            ProcessGamepadInput();
+            menuService.Update();
+
             if (!sharedData.pauseService.State) {
 #if GSW_PROFILING
                 profilerSample.Start();
 #endif
                 sharedData.cheatListener.Check();
-                sharedData.inputListener.UpdateGamepadInput();
-                menuService.Update();
                 ecsWorld.Update(sharedData.deltaTime);
                 ecsWorld.LateUpdate(sharedData.deltaTime);
                 ecsWorld.CleanupUpdate(sharedData.deltaTime);
@@ -223,6 +223,22 @@ namespace GunshotWound2 {
             }
 
             sharedData.notifier.Show();
+        }
+
+        private void ProcessInputOnKeyUp(KeyEventArgs eventArgs) {
+            bool isPaused = sharedData.pauseService.State;
+            sharedData.inputListener.ConsumeKeyUp(eventArgs, InputListener.InputLayer.Menu);
+            if (!isPaused) {
+                sharedData.inputListener.ConsumeKeyUp(eventArgs, InputListener.InputLayer.Gameplay);
+            }
+        }
+
+        private void ProcessGamepadInput() {
+            bool isPaused = sharedData.pauseService.State;
+            sharedData.inputListener.UpdateGamepadInput(InputListener.InputLayer.Menu);
+            if (!isPaused) {
+                sharedData.inputListener.UpdateGamepadInput(InputListener.InputLayer.Gameplay);
+            }
         }
 
         private static void ClearExceptionLog() {

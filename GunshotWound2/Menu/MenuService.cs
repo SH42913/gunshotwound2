@@ -4,6 +4,7 @@ namespace GunshotWound2.Menu {
     using Configs;
     using Model;
     using Pages;
+    using Utils;
 
     public sealed class MenuService : IDisposable {
         private const string BANNER_TITLE = "GSW2";
@@ -20,8 +21,8 @@ namespace GunshotWound2.Menu {
             rootPage = new MainMenuPage(sharedData, this);
 
             MainConfig mainConfig = sharedData.mainConfig;
-            sharedData.inputListener.RegisterHotkey(mainConfig.MenuKey, Toggle);
-            sharedData.inputListener.RegisterGamepadHotkey(mainConfig.MenuGamepad, Toggle);
+            sharedData.inputListener.RegisterHotkey(mainConfig.MenuKey, Toggle, InputListener.InputLayer.Menu);
+            sharedData.inputListener.RegisterGamepadHotkey(mainConfig.MenuGamepad, Toggle, InputListener.InputLayer.Menu);
             sharedData.pauseService.PauseStateChanged += OnPauseStateChanged;
         }
 
@@ -62,11 +63,9 @@ namespace GunshotWound2.Menu {
             backend.Dispose();
         }
 
-        // Update isn't called while the mod is paused, so the menu would stay "visible" without being drawn
+        // Menu works while the mod is paused, pages show the mod status, so rebuild the visible page
         private void OnPauseStateChanged(bool isPaused) {
-            if (isPaused) {
-                Close();
-            }
+            Refresh();
         }
     }
 }

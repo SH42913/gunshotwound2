@@ -7,9 +7,17 @@ namespace GunshotWound2.Utils {
     using Control = GTA.Control;
 
     // Single input entry point of the mod: keyboard hotkeys (KeyUp events) and gamepad hotkeys (polled every frame).
+    // Hotkeys are split by layers; the caller decides which layer to process and when (e.g. Gameplay is skipped on mod pause).
     public sealed class InputListener {
-        private readonly List<Hotkey> hotkeys = new();
-        private readonly List<GamepadHotkey> gamepadHotkeys = new();
+        public enum InputLayer {
+            Gameplay,
+            Menu,
+        }
+
+        private static readonly int LAYERS_COUNT = Enum.GetValues(typeof(InputLayer)).Length;
+
+        private readonly List<Hotkey>[] hotkeys = CreateLayers<Hotkey>();
+        private readonly List<GamepadHotkey>[] gamepadHotkeys = CreateLayers<GamepadHotkey>();
 
         public void RegisterHotkey(Keys? key, Action action, Keys modifiers = default) {
             if (key.HasValue) {
@@ -17,37 +25,48 @@ namespace GunshotWound2.Utils {
             }
         }
 
-        public void RegisterHotkey(Scheme scheme, Action action) {
+        public void RegisterHotkey(Scheme scheme, Action action, InputLayer layer = InputLayer.Gameplay) {
             if (scheme.IsValid) {
-                hotkeys.Add(new Hotkey(scheme, action));
+                hotkeys[(int)layer].Add(new Hotkey(scheme, action));
             }
         }
 
-        public void RegisterGamepadHotkey(GamepadScheme scheme, Action action) {
+        public void RegisterGamepadHotkey(GamepadScheme scheme, Action action, InputLayer layer = InputLayer.Gameplay) {
             if (scheme.IsValid) {
-                gamepadHotkeys.Add(new GamepadHotkey(scheme, action));
+                gamepadHotkeys[(int)layer].Add(new GamepadHotkey(scheme, action));
             }
         }
 
-        public void ConsumeKeyUp(KeyEventArgs keyEventArgs) {
-            if (!CanUseHotkeys()) {
+        public void ConsumeKeyUp(KeyEventArgs keyEventArgs, InputLayer layer) {
+            List<Hotkey> layerHotkeys = hotkeys[(int)layer];
+            if (layerHotkeys.Count < 1 || !CanUseHotkeys()) {
                 return;
             }
 
-            foreach (Hotkey hotkey in hotkeys) {
+            foreach (Hotkey hotkey in layerHotkeys) {
                 hotkey.Consume(keyEventArgs);
             }
         }
 
-        // Must be called once per frame
-        public void UpdateGamepadInput() {
-            if (gamepadHotkeys.Count < 1 || Game.LastInputMethod != InputMethod.GamePad || !CanUseHotkeys()) {
+        // Must be called once per frame for every processed layer
+        public void UpdateGamepadInput(InputLayer layer) {
+            List<GamepadHotkey> layerHotkeys = gamepadHotkeys[(int)layer];
+            if (layerHotkeys.Count < 1 || Game.LastInputMethod != InputMethod.GamePad || !CanUseHotkeys()) {
                 return;
             }
 
-            foreach (GamepadHotkey hotkey in gamepadHotkeys) {
+            foreach (GamepadHotkey hotkey in layerHotkeys) {
                 hotkey.Consume();
             }
+        }
+
+        private static List<T>[] CreateLayers<T>() {
+            var layers = new List<T>[LAYERS_COUNT];
+            for (var i = 0; i < layers.Length; i++) {
+                layers[i] = new List<T>();
+            }
+
+            return layers;
         }
 
         // Hotkeys are ignored while the player can't control the character (cutscenes, scripted scenes, etc.)
