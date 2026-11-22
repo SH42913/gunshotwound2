@@ -371,6 +371,9 @@ To **disable** a key, you can remove its `KeyCode` or the whole element (see com
 Always make sure new bindings do not conflict with other mods that also use ScriptHookVDotNet hotkeys.
 Hotkeys stay active while the GSW2 menu is open, so don't bind them to menu navigation keys
 (arrows, `Enter`, `Backspace`, `Escape`, NumPad keys).
+While GSW2 is paused only `PauseKey`, `MenuKey` and `MenuGamepad` work; the other hotkeys are ignored until the pause is
+removed.
+No hotkey works while the player can't control the character (e.g. cutscenes).
 
 **Gamepad:** `<MenuGamepad Hold="..." Press="..."/>` opens/closes the menu with a gamepad combination:
 hold `Hold` and press `Press`. Values are GTA `Control` names (e.g. `FrontendLb`, `FrontendRb`, `FrontendRight`,

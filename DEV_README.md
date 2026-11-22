@@ -10,7 +10,8 @@
 
 ### Repository / folder layout (summary)
 
-- `GunshotWound2/` – main mod source code (systems, components, config handling, UI).
+- `GunshotWound2/` – main mod source code (systems, components, config handling, UI; in-game menu in `Menu/`,
+  see [Menu](#menu)).
 - `Morpeh/` – embedded ECS library source.
 - `Build/` – MSBuild `Shvdn.*` (restore references) and `Deploy.*` (copy build output to your GTA `scripts\GSW2` folder).
 - `tools/` – `update-shvdn.ps1` to bump the pinned SHVDN release in `Shvdn.props`.
@@ -150,4 +151,57 @@ Re-pack only (needs a fresh `bin\…` output): `msbuild GunshotWound2\GunshotWou
   - Utility classes (`GTAHelpers`, `SHVDNHelpers`, `RaycastDebugDrawer`, `MathHelpers`, `RandomExtensions`, `Localization*`, etc.) provide shared helpers for geometry, localization, debugging and logging.
   - `SharedData` is the central dependency carrier; systems receive only what they need via this object plus ECS components, which keeps system constructors thin and consistent.
   - Error handling is centralized in `GunshotWound2.HandleRuntimeException`, with an on‑disk log, on‑screen notifications and optional profiling support (`ProfilerSample`, `GSW_PROFILING`).
+
+- **Input (`Utils/InputListener`)**
+    - Single input entry point: keyboard hotkeys (`KeyUp` events) and gamepad hotkeys (`GamepadScheme`: optional
+      `Hold` + `Press` GTA controls, polled every frame).
+    - Hotkeys are registered into a layer: `InputListener.InputLayer.Gameplay` (default) or
+      `InputListener.InputLayer.Menu`.
+      The entry point (`ProcessInputOnKeyUp` / `ProcessGamepadInput`) always processes `Menu` and processes `Gameplay`
+      only while the mod is not paused.
+      `Menu` layer holds `PauseKey`, `MenuKey` and `MenuGamepad`.
+    - Hotkeys are ignored while the player can't control the character. Gamepad hotkeys react only while the gamepad is
+      the active input device.
+    - Gamepad control checks go through `ShvdnCompat.IsDisabledControl*Pressed` (the `Game.IsControl*Pressed` API is
+      obsolete in Nightly).
+
+### Menu
+
+The in-game menu is a **utility, not an ECS feature**: it has no systems or components and lives in
+`GunshotWound2/Menu/`.
+It is split into three layers, so the UI library can be replaced per platform (e.g. a future RagePluginHook build with
+RAGENativeUI):
+
+1. **Model** (`Menu/Model/`, namespace `GunshotWound2.Menu.Model`) – plain C#, no GTA / LemonUI types:
+    - `IMenuPage` – `Title` + `Build(IMenuBuilder)`. The backend calls `Build` every time the page is shown (opening,
+      entering a submenu, going back) and on `Refresh()`, so a page always reads the current game state.
+    - `IMenuBuilder` – `AddButton`, `AddSubmenu`, `AddCheckbox`, `AddSeparator`.
+    - `IMenuBackend : IDisposable` – `IsVisible`, `Open`, `Close`, `Refresh`, `Process` (every frame). Implementations
+      log errors instead of throwing.
+    - `NullMenuBackend` – used when the UI library can't be loaded: the menu never opens, the rest of the mod keeps
+      working.
+2. **Service and pages** (`Menu/MenuService.cs`, `Menu/Pages/`) – use only the model and domain actions of the mod (
+   feature methods, ECS requests).
+    - `MenuService(SharedData)` creates the backend via `MenuBackendFactory`, creates the root `MainMenuPage`, registers
+      `MenuKey` / `MenuGamepad` (layer `Menu`) and refreshes the visible page when the pause state changes.
+    - The entry point only creates the service after configs are loaded, calls `menuService.Update()` every frame (
+      before the paused-ECS block, so the menu works while the mod is paused and requests from menu items are handled in
+      the same frame) and disposes it on abort.
+    - `Update()` closes the menu when the player can't see it (cutscene, lost control, death) and processes the backend.
+3. **Backend** (`Compat/Menu/`, namespace `GunshotWound2.Compat`) – the only place that references LemonUI:
+    - `LemonUiMenuBackend` – standard LemonUI pipeline: one `ObjectPool`, `pool.Process()` every frame, a `NativeMenu`
+      per page, pages are (re)built in the `Opening` event, submenus are built lazily.
+    - `MenuBackendFactory.LemonUI.cs` – creates the backend in a `[MethodImpl(NoInlining)]` method inside `try/catch`,
+      so a missing or incompatible `LemonUI.SHVDN3.dll` falls back to `NullMenuBackend` with an error in the log.
+    - Both files are included in `.csproj` only for SHVDN targets (`Condition` on `$(ShvdnTarget)`). The namespace is
+      `GunshotWound2.Compat` (not `Compat.Menu`), otherwise `Menu` inside it would resolve to itself.
+
+**Adding a page:** implement `IMenuPage` in `Menu/Pages/`, take `SharedData` (and `MenuService` if needed) in the
+constructor, add it from a parent page via `builder.AddSubmenu(page, description)`.
+Localized texts are new `Menu*` keys in `GunshotWound2.csv` plus fields in `LocaleConfig`. Disable gameplay actions
+while the mod is paused (`sharedData.pauseService.State`).
+
+**Adding a backend for a new target:** implement `IMenuBackend` in `Compat/Menu/` and provide a `MenuBackendFactory`
+with the same `Create(string bannerTitle, ILogger logger)` API, both included in `.csproj` with that target's
+`Condition`. Nothing in `Menu/` changes.
 

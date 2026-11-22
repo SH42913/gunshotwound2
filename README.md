@@ -134,6 +134,11 @@ These are the **default** hotkeys (they are defined in `Configs/KeyBinds.xml` an
 - **Alt + L** – Get / remove helmet.
 - **Delete** – Kill yourself (for when you are stuck in an unrecoverable state).
 - **End** – Pause / unpause GSW2.
+- **F5** – Open / close the GSW2 menu (requires LemonUI).
+    - **Gamepad:** hold **LB** and press **D-pad Right**.
+    - In the menu you can see whether GSW2 is working or paused and toggle the pause, examine yourself or the closest
+      ped, and get / remove a helmet.
+    - The menu, **End** and **F5** also work while GSW2 is paused; the other hotkeys don't.
 
 ---
 
