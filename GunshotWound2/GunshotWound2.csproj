@@ -103,6 +103,7 @@
     <Compile Include="Menu\Pages\AboutPage.cs"/>
     <Compile Include="Menu\Pages\CheatsPage.cs"/>
     <Compile Include="Menu\Pages\ExaminePage.cs"/>
+    <Compile Include="Menu\Pages\GiveUpPage.cs"/>
     <Compile Include="Menu\Pages\MainMenuPage.cs"/>
     <Compile Include="AssemblyInfo.cs" />
     <Compile Include="GlobalUsings.cs"/>

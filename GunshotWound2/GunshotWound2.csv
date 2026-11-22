@@ -62,6 +62,7 @@ BandageSuccess,Applied a bandage to {0},Вы наложили бинт на {0},
 ArmorDestroyed,Your armor falls apart,Ваш бронежилет развалился на куски,Deine Rüstung ist kaputt,Votre blindage tombe en morceaux,Twój pancerz został zniszczony,당신의 갑옷이 떨어졌다,Sua armadura quebrou!,Tu chaleco se desprende,Din rustning faller isär,防具が損傷した,你的護甲損壞,你的护甲损坏,Your armor falls apart,Panssarisi hajoaa 
 DeathReason,Death reason,Причина смерти,Todesursache,,Powód śmierci,,Causa da morte,Causa de la muerte,Dödsanledning,死因,死亡原因,死亡原因,,Kuolinsyy
 BleedingReason,Bleeding,Кровотечение,Blutung,,Powód krwotoku,,Sangramento,Sangrado,Blödning,出血,出血,出血,,Verenvuoto
+GiveUpDeathReason,Lost the will to live,Потеря воли к жизни,,,,,,,,,,,,
 RunningWithScissors,Running with a major injury isn't a good idea,Бегать с серьёзным ранением не очень хорошая идея,Laufen mit einer starken Verletzung ist keine gute Idee,,Bieganie z ciężkim urazem to nienajlepszy pomysł,,Correr com um ferimento grave não é uma boa ideia,Correr con una lesión grave no es una buena idea,Att springa med en allvarlig skada är ingen bra idé,重傷時に走り回るのは良くありません,重傷時亂跑可不是個好主意,重伤时乱跑可不是个好主意,,Haavoittuneena juokseminen ei ole hyvä idea
 HitNotificationDefault,You hit {0},Вы попадаете в {0},Du hast {0} getroffen,,Trafiłeś w {0},,,Tus impactos {0} ,,あなたは{0}に命中させた,你命中了{0},你命中了{0},,osuit {0}
 HitNotificationWithWeapon,{0} hits {1},{0} попадает в {1},{0} Treffer {1},,{0} trafiło w {1},,,{0} impactos {1} ,,{0}は{1}に命中させた,{0}命中了{1},{0}命中了{1},,{0} osumaa {1}
@@ -180,6 +181,9 @@ MenuNoClosestPed,There is no one nearby,Рядом никого нет,,,,,,,,,,
 MenuHelmet,Helmet,Шлем,,,,,,,,,,,,
 MenuHelmetDescription,Buy and put on a motorbike helmet. Price: ${0},Купить и надеть мотоциклетный шлем. Цена: ${0},,,,,,,,,,,,
 MenuHelmetRemoveDescription,Take off the helmet,Снять шлем,,,,,,,,,,,,
+MenuGiveUp,Give up,Сдаться,,,,,,,,,,,,
+MenuGiveUpDescription,"Die immediately. Useful if you got stuck in a hopeless situation","Немедленно умереть. Пригодится, если вы застряли в безвыходной ситуации",,,,,,,,,,,,
+MenuGiveUpConfirm,"Yes, give up","Да, сдаться",,,,,,,,,,,,
 MenuCheats,Cheats,Читы,,,,,,,,,,,,
 MenuCheatsDescription,Activate GSW2 cheat-codes,Активировать чит-коды GSW2,,,,,,,,,,,,
 MenuAbout,About,О моде,,,,,,,,,,,,

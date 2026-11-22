@@ -18,11 +18,8 @@ namespace GunshotWound2.HealthFeature {
                 ped.Health = ped.MaxHealth;
             });
 
-            sharedData.inputListener.RegisterHotkey(sharedData.mainConfig.DeathKey, () => {
-                if (sharedData.TryGetPlayer(out EcsEntity playerEntity)) {
-                    playerEntity.GetComponent<Health>().InstantKill(reason: null);
-                }
-            });
+            sharedData.inputListener.RegisterHotkey(sharedData.mainConfig.DeathKey,
+                                                    () => KillPlayer(sharedData, sharedData.localeConfig.GiveUpDeathReason));
 
 #if DEBUG
             sharedData.cheatListener.Register("GSW_TEST_BLEED", () => {
@@ -35,11 +32,7 @@ namespace GunshotWound2.HealthFeature {
             });
 #endif
 
-            sharedData.cheatListener.Register("GSW_KILL_PLAYER", () => {
-                if (sharedData.TryGetPlayer(out EcsEntity playerEntity)) {
-                    playerEntity.GetComponent<Health>().InstantKill("GSW_KILL_PLAYER");
-                }
-            });
+            sharedData.cheatListener.Register("GSW_KILL_PLAYER", () => KillPlayer(sharedData, "GSW_KILL_PLAYER"));
 
             sharedData.cheatListener.Register("GSW_FREE_BANDAGES", () => {
                 if (sharedData.TryGetPlayer(out EcsEntity playerEntity)) {
@@ -49,6 +42,12 @@ namespace GunshotWound2.HealthFeature {
                     });
                 }
             });
+        }
+
+        public static void KillPlayer(SharedData sharedData, string reason) {
+            if (sharedData.TryGetPlayer(out EcsEntity playerEntity)) {
+                playerEntity.GetComponent<Health>().InstantKill(reason);
+            }
         }
 
         public static void StartBandaging(EcsEntity target, EcsEntity medic = null) {

@@ -70,6 +70,7 @@ namespace GunshotWound2.Configs {
         public string ArmorDestroyed;
         public string DeathReason;
         public string BleedingReason;
+        public string GiveUpDeathReason;
         public string RunningWithScissors;
         public string HitNotificationWithWeapon;
         public string HitNotificationDefault;
@@ -110,6 +111,9 @@ namespace GunshotWound2.Configs {
         public string MenuHelmet;
         public string MenuHelmetDescription;
         public string MenuHelmetRemoveDescription;
+        public string MenuGiveUp;
+        public string MenuGiveUpDescription;
+        public string MenuGiveUpConfirm;
         public string MenuCheats;
         public string MenuCheatsDescription;
         public string MenuAbout;
