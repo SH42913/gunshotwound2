@@ -84,7 +84,7 @@ namespace GunshotWound2 {
                 return;
             }
 
-            if (isStarted && !sharedData.pauseService.State && Game.Player.CanControlCharacter) {
+            if (isStarted && !sharedData.pauseService.State) {
                 sharedData.inputListener.ConsumeKeyUp(eventArgs);
             }
         }
@@ -201,6 +201,7 @@ namespace GunshotWound2 {
                 profilerSample.Start();
 #endif
                 sharedData.cheatListener.Check();
+                sharedData.inputListener.UpdateGamepadInput();
                 ecsWorld.Update(sharedData.deltaTime);
                 ecsWorld.LateUpdate(sharedData.deltaTime);
                 ecsWorld.CleanupUpdate(sharedData.deltaTime);

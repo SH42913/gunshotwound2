@@ -38,6 +38,16 @@ namespace GunshotWound2.Compat {
             }
         }
 
+        // GTA.Control and ControlAction have the same members in the same order, so the int cast is safe.
+        // Disabled variants are used to detect input even when controls are disabled (e.g. by an open menu).
+        public static bool IsDisabledControlPressed(Control control) {
+            return Controls.IsDisabledControlPressed(ControlType.PlayerControl, (ControlAction)(int)control);
+        }
+
+        public static bool IsDisabledControlJustPressed(Control control) {
+            return Controls.IsDisabledControlJustPressed(ControlType.PlayerControl, (ControlAction)(int)control);
+        }
+
         public static void MergeLatestEntityDamageRecord(Ped ped, ref uint weaponHash, ref int attackerHandle, ref int gameTime) {
             for (uint i = 0; i < 3; i++) {
                 var record = NativeMemory.GetEntityDamageRecordEntryAtIndex(ped.MemoryAddress, i);

@@ -37,6 +37,16 @@ namespace GunshotWound2.Compat {
             }
         }
 
+        // Enhanced: Game.IsControl*Pressed already use IS_DISABLED_CONTROL_* natives,
+        // so input is detected even when controls are disabled (e.g. by an open menu).
+        public static bool IsDisabledControlPressed(Control control) {
+            return Game.IsControlPressed(control);
+        }
+
+        public static bool IsDisabledControlJustPressed(Control control) {
+            return Game.IsControlJustPressed(control);
+        }
+
         public static void MergeLatestEntityDamageRecord(Ped ped, ref uint weaponHash, ref int attackerHandle, ref int gameTime) {
             for (uint i = 0; i < 3; i++) {
                 var record = NativeMemory.GetEntityDamageRecordEntryAtIndex(ped.MemoryAddress, i);

@@ -3,6 +3,7 @@ namespace GunshotWound2.Utils {
     using System.Globalization;
     using System.Windows.Forms;
     using System.Xml.Linq;
+    using Control = GTA.Control;
 
     public static class XElementExtensions {
         public static string GetString(this XElement node, string attributeName = "Value") {
@@ -46,6 +47,29 @@ namespace GunshotWound2.Utils {
             Keys? keyCode = node.GetKey("KeyCode");
             Keys? modifiers = node.GetKey("Modifiers");
             return keyCode.HasValue ? new InputListener.Scheme(keyCode.Value, modifiers ?? default) : default;
+        }
+
+        private static Control? GetControl(this XElement node, string attributeName) {
+            string value = node.GetString(attributeName);
+            if (string.IsNullOrEmpty(value)) {
+                return null;
+            }
+
+            if (Enum.TryParse(value, ignoreCase: true, out Control control)) {
+                return control;
+            }
+
+            throw new Exception($"Unknown gamepad control '{value}' in {node.Name}.{attributeName}");
+        }
+
+        public static InputListener.GamepadScheme GetGamepadScheme(this XElement node) {
+            if (node == null) {
+                return default;
+            }
+
+            Control? hold = node.GetControl("Hold");
+            Control? press = node.GetControl("Press");
+            return press.HasValue ? new InputListener.GamepadScheme(hold, press.Value) : default;
         }
     }
 }
