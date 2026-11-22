@@ -41,13 +41,17 @@ namespace GunshotWound2.PlayerFeature {
             });
         }
 
-        private static void CheckPlayer(SharedData sharedData) {
+        public static void CheckPlayer(SharedData sharedData) {
             if (sharedData.TryGetPlayer(out EcsEntity playerEntity)) {
                 sharedData.pedStateService.Check(playerEntity);
             }
         }
 
-        private static void ToggleHelmet(SharedData sharedData) {
+        public static bool HasHelmet(Ped ped) {
+            return ped.IsWearingHelmet || ped.Style[PedPropAnchorPoint.Head].Index != 0;
+        }
+
+        public static void ToggleHelmet(SharedData sharedData) {
             Player player = Game.Player;
             Ped ped = player.Character;
             if (ped.IsRagdoll) {

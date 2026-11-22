@@ -97,6 +97,21 @@ namespace GunshotWound2.Configs {
         public string HisStatus;
         public string HerStatus;
 
+        public string MenuMainTitle;
+        public string MenuModStatus;
+        public string MenuModStatusDescription;
+        public string MenuModWorking;
+        public string MenuModPaused;
+        public string MenuExamine;
+        public string MenuExamineDescription;
+        public string MenuExamineSelf;
+        public string MenuExamineClosest;
+        public string MenuNoClosestPed;
+        public string MenuHelmet;
+        public string MenuHelmetDescription;
+        public string MenuHelmetRemoveDescription;
+        public string MenuUnavailableOnPause;
+
         public string TranslationAuthor;
 
         public (bool success, string reason) TryToLoad(string scriptPath, string language) {

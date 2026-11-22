@@ -1,17 +1,54 @@
 namespace GunshotWound2.Menu.Pages {
+    using Configs;
+    using GTA;
     using Model;
+    using PlayerFeature;
 
     public sealed class MainMenuPage : IMenuPage {
         private readonly SharedData sharedData;
         private readonly MenuService menuService;
+        private readonly ExaminePage examinePage;
 
-        public string Title => "Gunshot Wound 2";
+        public string Title => sharedData.localeConfig.MenuMainTitle;
 
         public MainMenuPage(SharedData sharedData, MenuService menuService) {
             this.sharedData = sharedData;
             this.menuService = menuService;
+            examinePage = new ExaminePage(sharedData);
         }
 
-        public void Build(IMenuBuilder builder) { }
+        public void Build(IMenuBuilder builder) {
+            LocaleConfig locale = sharedData.localeConfig;
+            bool isPaused = sharedData.pauseService.State;
+
+            builder.AddButton(locale.MenuModStatus,
+                              locale.MenuModStatusDescription,
+                              sharedData.pauseService.TogglePause,
+                              rightLabel: isPaused ? locale.MenuModPaused : locale.MenuModWorking);
+
+            string pausedDescription = locale.MenuUnavailableOnPause;
+            builder.AddSubmenu(examinePage,
+                               isPaused ? pausedDescription : locale.MenuExamineDescription,
+                               enabled: !isPaused);
+
+            builder.AddButton(locale.MenuHelmet,
+                              isPaused ? pausedDescription : GetHelmetDescription(locale),
+                              ToggleHelmet,
+                              enabled: !isPaused);
+        }
+
+        private string GetHelmetDescription(LocaleConfig locale) {
+            if (PlayerFeature.HasHelmet(Game.Player.Character)) {
+                return locale.MenuHelmetRemoveDescription;
+            }
+
+            int helmetCost = sharedData.mainConfig.playerConfig.MoneyForHelmet;
+            return string.Format(locale.MenuHelmetDescription, helmetCost.ToString());
+        }
+
+        private void ToggleHelmet() {
+            PlayerFeature.ToggleHelmet(sharedData);
+            menuService.Refresh();
+        }
     }
 }

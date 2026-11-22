@@ -167,5 +167,20 @@ Traumas.Penet.GreatBleed,Great vessel injury,Повреждение магист
 Traumas.Penet.Pneumothorax,Pneumothorax,Пневмоторакс,Pneumothorax,,Odma opłucnowa,,Pneumotórax,Neumotórax (colapso pulmonar),Pneumotorax,気胸,氣胸,气胸,,Ilmarinta
 Traumas.Penet.CranialInjury,Penetrating traumatic brain injury,Проникающее ранение черепа,Schädel-Hirn-Trauma (SHT),,"Przeszywający uraz czaszkowo-mózgowy,",,,Lesión cerebral traumática penetrante ,Penetrerande traumatisk hjärnskada,貫通性頭部外傷,穿透性顱腦損傷,穿透性颅脑损伤,,Läpäisevä aivovaurio
 ,,,,,,,,,,,,,,
+MenuMainTitle,Main menu,Главное меню,,,,,,,,,,,,
+MenuModStatus,Mod status,Статус мода,,,,,,,,,,,,
+MenuModStatusDescription,Pause or resume GSW2,Поставить GSW2 на паузу или снять с паузы,,,,,,,,,,,,
+MenuModWorking,Working,Работает,,,,,,,,,,,,
+MenuModPaused,Paused,На паузе,,,,,,,,,,,,
+MenuExamine,Examine,Осмотр,,,,,,,,,,,,
+MenuExamineDescription,Check wounds and health,Проверить раны и здоровье,,,,,,,,,,,,
+MenuExamineSelf,Examine yourself,Осмотреть себя,,,,,,,,,,,,
+MenuExamineClosest,Examine closest ped,Осмотреть ближайшего,,,,,,,,,,,,
+MenuNoClosestPed,There is no one nearby,Рядом никого нет,,,,,,,,,,,,
+MenuHelmet,Helmet,Шлем,,,,,,,,,,,,
+MenuHelmetDescription,Buy and put on a motorbike helmet. Price: ${0},Купить и надеть мотоциклетный шлем. Цена: ${0},,,,,,,,,,,,
+MenuHelmetRemoveDescription,Take off the helmet,Снять шлем,,,,,,,,,,,,
+MenuUnavailableOnPause,Unavailable while GSW2 is paused,Недоступно пока GSW2 на паузе,,,,,,,,,,,,
+,,,,,,,,,,,,,,
 ,,,,,,,,,,,,,,
 TranslationAuthor,"SH42913, sob, Bleak_Perspective, shoebyron",SH42913,"gand, Tricktrack2500",JaminFR,"MicroPanda123, dxmeg",kim GI,"AwesomeSmile, TheBrunoCA","Msquito AR, MilanesaZ",Swooshsy,"Ranshiine, HunterLies","Kwansy, HunterLies",HunterLies,,volc

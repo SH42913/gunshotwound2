@@ -45,7 +45,7 @@ namespace GunshotWound2.PedsFeature {
             });
         }
 
-        private static void CheckClosestPed(SharedData sharedData) {
+        public static void CheckClosestPed(SharedData sharedData) {
             if (sharedData.TryGetClosestPedEntity(out _, out EcsEntity pedEntity)) {
                 sharedData.pedStateService.Check(pedEntity);
             }
