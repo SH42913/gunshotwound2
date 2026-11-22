@@ -3,7 +3,6 @@
 namespace GunshotWound2 {
     using System;
     using System.IO;
-    using System.Reflection;
     using System.Text;
     using System.Windows.Forms;
     using GTA;
@@ -16,8 +15,6 @@ namespace GunshotWound2 {
     public sealed class GunshotWound2 : Script {
         private const int CommonSystemsOrder = 0;
 
-        private static readonly AssemblyName ASSEMBLY_NAME = Assembly.GetCallingAssembly().GetName();
-        private static readonly string SCRIPT_NAME = $"{ASSEMBLY_NAME.Name}({ASSEMBLY_NAME.Version})";
         private static readonly string EXCEPTION_LOG_PATH = Path.Combine(Application.StartupPath, "GSW2Exception.log");
 
 #if DEBUG
@@ -51,7 +48,7 @@ namespace GunshotWound2 {
             Tick += OnTick;
             Aborted += Cleanup;
 
-            sharedData.logger.WriteInfo($"{SCRIPT_NAME} is initializing...");
+            sharedData.logger.WriteInfo($"{ModInfo.SCRIPT_NAME} is initializing...");
 #if DEBUG
             MLogger.SetInstance(new GSWMorpehLogger(sharedData.logger));
 #endif
@@ -153,8 +150,8 @@ namespace GunshotWound2 {
             var builder = new StringBuilder();
             builder.Append(sharedData.localeConfig.ThanksForUsing);
             builder.AppendEndOfLine();
-            builder.AppendLine("~g~GunShot Wound ~r~2~s~\nby <C>SH42913</C>");
-            builder.Append($"Translated by {sharedData.localeConfig.TranslationAuthor ?? "GSW2-community"}");
+            builder.AppendLine($"~g~GunShot Wound ~r~2~s~\nby <C>{ModInfo.AUTHOR}</C>");
+            builder.Append($"Translated by {sharedData.localeConfig.TranslationAuthor}");
             sharedData.notifier.ShowOne(builder.ToString(), blinking: true);
 
 #if GSW_PROFILING
@@ -253,7 +250,7 @@ namespace GunshotWound2 {
         }
 
         private void HandleRuntimeException(Exception exception) {
-            var log = $"Exception in {SCRIPT_NAME}:\n{exception}";
+            var log = $"Exception in {ModInfo.SCRIPT_NAME}:\n{exception}";
             File.WriteAllText(EXCEPTION_LOG_PATH, log);
             sharedData.logger.WriteError(log);
             sharedData.notifier.ShowOne(sharedData.localeConfig.GswStopped, blinking: true, Notifier.Color.ORANGE);

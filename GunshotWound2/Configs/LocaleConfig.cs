@@ -8,6 +8,8 @@ namespace GunshotWound2.Configs {
     using Leopotam.Localization;
 
     public sealed class LocaleConfig {
+        private const string DEFAULT_TRANSLATION_AUTHOR = "GSW2-community";
+
         private Localization localization;
 
         public string HelmetProtectedYou;
@@ -164,6 +166,10 @@ namespace GunshotWound2.Configs {
                     string translation = GetTranslation(field.Name);
                     field.SetValue(this, translation);
                 }
+            }
+
+            if (string.IsNullOrEmpty(TranslationAuthor)) {
+                TranslationAuthor = DEFAULT_TRANSLATION_AUTHOR;
             }
         }
 

@@ -223,6 +223,7 @@
     <Compile Include="HitDetection\HitCleanSystem.cs" />
     <Compile Include="HitDetection\HitDetectSystem.cs" />
     <Compile Include="PainFeature\PainChangeSystem.cs" />
+    <Compile Include="ModInfo.cs"/>
     <Compile Include="SharedData.cs" />
     <Compile Include="Utils\EcsExtensions.cs" />
     <Compile Include="Utils\Loggers.cs" />
