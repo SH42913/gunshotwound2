@@ -8,6 +8,7 @@ namespace GunshotWound2 {
     using System.Windows.Forms;
     using GTA;
     using HitDetection;
+    using Menu;
     using Scellecs.Morpeh;
     using Utils;
 
@@ -30,6 +31,7 @@ namespace GunshotWound2 {
 
         private readonly EcsWorld ecsWorld;
         private readonly SystemsGroup commonSystems;
+        private MenuService menuService;
 
 #if GSW_PROFILING
         private readonly ProfilerSample profilerSample = new("GSW_TICK");
@@ -98,6 +100,7 @@ namespace GunshotWound2 {
 #if GSW_PROFILING
                 profilerSample.OutputCurrentProfilingResults(sharedData.logger);
 #endif
+                menuService?.Dispose();
                 ecsWorld.Dispose();
                 sharedData.cameraService.ClearAllEffects();
                 sharedData.uiService.ClearAll();
@@ -146,6 +149,7 @@ namespace GunshotWound2 {
                 ClearExceptionLog();
                 WhenConfigLoadedActions();
                 RegisterSystems();
+                menuService = new MenuService(sharedData);
             } catch (Exception e) {
                 HandleRuntimeException(e);
                 Abort();
@@ -202,6 +206,7 @@ namespace GunshotWound2 {
 #endif
                 sharedData.cheatListener.Check();
                 sharedData.inputListener.UpdateGamepadInput();
+                menuService.Update();
                 ecsWorld.Update(sharedData.deltaTime);
                 ecsWorld.LateUpdate(sharedData.deltaTime);
                 ecsWorld.CleanupUpdate(sharedData.deltaTime);

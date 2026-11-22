@@ -41,6 +41,8 @@ namespace GunshotWound2.Configs {
         public InputListener.Scheme HealKey;
         public InputListener.Scheme HelmetKey;
         public InputListener.Scheme PauseKey;
+        public InputListener.Scheme MenuKey;
+        public InputListener.GamepadScheme MenuGamepad;
 
         public string Language = EN_LOCALE_NAME;
         public bool InfoMessages = true;
@@ -184,6 +186,8 @@ namespace GunshotWound2.Configs {
             HealKey = root.Element(nameof(HealKey)).GetKeyScheme();
             HelmetKey = root.Element("GetHelmetKey").GetKeyScheme();
             PauseKey = root.Element(nameof(PauseKey)).GetKeyScheme();
+            MenuKey = root.Element(nameof(MenuKey)).GetKeyScheme();
+            MenuGamepad = root.Element(nameof(MenuGamepad)).GetGamepadScheme();
         }
 
         private void FillNotifications(XDocument doc) {

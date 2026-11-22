@@ -350,7 +350,7 @@ If you want a **minimal HUD/UI**, you can set some of these flags to `FALSE` whi
 **How it works:**
 - Each entry corresponds to an action:
   - `<CheckSelfKey>`, `<CheckClosestKey>`, `<BandagesSelfKey>`, `<BandagesClosestKey>`,
-    `<PainkillersSelfKey>`, `<PainkillersClosestKey>`, `<DeathKey>`, `<GetHelmetKey>`, `<PauseKey>`.
+    `<PainkillersSelfKey>`, `<PainkillersClosestKey>`, `<DeathKey>`, `<GetHelmetKey>`, `<PauseKey>`, `<MenuKey>`.
 - Attributes:
   - `KeyCode`: Keyboard key (e.g. `L`, `K`, `J`, `Delete`, etc.).
   - `Modifiers`: Optional `Shift`, `Alt`, `Control` (can be combined with `;` if needed).
@@ -365,9 +365,19 @@ If you want a **minimal HUD/UI**, you can set some of these flags to `FALSE` whi
 - `GetHelmetKey` – `L` + `Alt`
 - `DeathKey` – `Delete`
 - `PauseKey` – `End`
+- `MenuKey` – `F5` (opens/closes the GSW2 menu, requires LemonUI)
 
 To **disable** a key, you can remove its `KeyCode` or the whole element (see comment in the file).  
 Always make sure new bindings do not conflict with other mods that also use ScriptHookVDotNet hotkeys.
+Hotkeys stay active while the GSW2 menu is open, so don't bind them to menu navigation keys
+(arrows, `Enter`, `Backspace`, `Escape`, NumPad keys).
+
+**Gamepad:** `<MenuGamepad Hold="..." Press="..."/>` opens/closes the menu with a gamepad combination:
+hold `Hold` and press `Press`. Values are GTA `Control` names (e.g. `FrontendLb`, `FrontendRb`, `FrontendRight`,
+`FrontendDown`, `FrontendX`). `Hold` is optional; remove `Press` (or the element) to disable it. Gamepad hotkeys
+only react while the gamepad is the active input device. Default: hold `FrontendLb` (LB) + press `FrontendRight` (D-pad
+Right).
+An unknown control name stops config loading with an error.
 
 ---
 

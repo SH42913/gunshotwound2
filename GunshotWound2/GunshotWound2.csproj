@@ -92,6 +92,15 @@
   <ItemGroup>
     <Compile Include="Compat\ShvdnCompat.Enhanced.cs" Condition="'$(ShvdnTarget)' == 'Enhanced'"/>
     <Compile Include="Compat\ShvdnCompat.Nightly.cs" Condition="'$(ShvdnTarget)' == 'Nightly'"/>
+    <!-- Menu UI backend per platform: LemonUI for SHVDN targets (a RagePluginHook target would add its own backend here) -->
+    <Compile Include="Compat\Menu\LemonUiMenuBackend.cs" Condition="'$(ShvdnTarget)' == 'Enhanced' Or '$(ShvdnTarget)' == 'Nightly'"/>
+    <Compile Include="Compat\Menu\MenuBackendFactory.LemonUI.cs" Condition="'$(ShvdnTarget)' == 'Enhanced' Or '$(ShvdnTarget)' == 'Nightly'"/>
+    <Compile Include="Menu\MenuService.cs"/>
+    <Compile Include="Menu\Model\IMenuBackend.cs"/>
+    <Compile Include="Menu\Model\IMenuBuilder.cs"/>
+    <Compile Include="Menu\Model\IMenuPage.cs"/>
+    <Compile Include="Menu\Model\NullMenuBackend.cs"/>
+    <Compile Include="Menu\Pages\MainMenuPage.cs"/>
     <Compile Include="AssemblyInfo.cs" />
     <Compile Include="GlobalUsings.cs"/>
     <Compile Include="Configs\ArmorConfig.cs" />
