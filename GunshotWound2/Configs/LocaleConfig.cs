@@ -110,6 +110,8 @@ namespace GunshotWound2.Configs {
         public string MenuHelmet;
         public string MenuHelmetDescription;
         public string MenuHelmetRemoveDescription;
+        public string MenuCheats;
+        public string MenuCheatsDescription;
         public string MenuUnavailableOnPause;
 
         public string TranslationAuthor;

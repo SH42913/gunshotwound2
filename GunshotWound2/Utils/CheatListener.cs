@@ -4,7 +4,7 @@ namespace GunshotWound2.Utils {
     using GTA;
 
     public sealed class CheatListener {
-        private readonly struct Cheat {
+        public readonly struct Cheat {
             public readonly string key;
             public readonly Action action;
 
@@ -14,8 +14,10 @@ namespace GunshotWound2.Utils {
             }
         }
 
-        private readonly List<Cheat> cheats = new List<Cheat>();
+        private readonly List<Cheat> cheats = [];
         private readonly ILogger logger;
+
+        public IReadOnlyList<Cheat> Cheats => cheats;
 
         public CheatListener(ILogger logger) {
             this.logger = logger;
@@ -28,12 +30,16 @@ namespace GunshotWound2.Utils {
         public void Check() {
             foreach (Cheat cheat in cheats) {
                 if (Game.WasCheatStringJustEntered(cheat.key)) {
-#if DEBUG
-                    logger.WriteInfo($"Just activated cheat {cheat.key}");
-#endif
-                    cheat.action?.Invoke();
+                    Activate(cheat);
                 }
             }
+        }
+
+        public void Activate(in Cheat cheat) {
+#if DEBUG
+            logger.WriteInfo($"Just activated cheat {cheat.key}");
+#endif
+            cheat.action?.Invoke();
         }
     }
 }

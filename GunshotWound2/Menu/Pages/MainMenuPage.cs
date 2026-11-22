@@ -8,6 +8,7 @@ namespace GunshotWound2.Menu.Pages {
         private readonly SharedData sharedData;
         private readonly MenuService menuService;
         private readonly ExaminePage examinePage;
+        private readonly CheatsPage cheatsPage;
 
         public string Title => sharedData.localeConfig.MenuMainTitle;
 
@@ -15,6 +16,7 @@ namespace GunshotWound2.Menu.Pages {
             this.sharedData = sharedData;
             this.menuService = menuService;
             examinePage = new ExaminePage(sharedData);
+            cheatsPage = new CheatsPage(sharedData);
         }
 
         public void Build(IMenuBuilder builder) {
@@ -35,6 +37,10 @@ namespace GunshotWound2.Menu.Pages {
                               isPaused ? pausedDescription : GetHelmetDescription(locale),
                               ToggleHelmet,
                               enabled: !isPaused);
+
+            builder.AddSubmenu(cheatsPage,
+                               isPaused ? pausedDescription : locale.MenuCheatsDescription,
+                               enabled: !isPaused);
         }
 
         private string GetHelmetDescription(LocaleConfig locale) {

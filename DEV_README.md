@@ -201,6 +201,10 @@ constructor, add it from a parent page via `builder.AddSubmenu(page, description
 Localized texts are new `Menu*` keys in `GunshotWound2.csv` plus fields in `LocaleConfig`. Disable gameplay actions
 while the mod is paused (`sharedData.pauseService.State`).
 
+**Cheats page:** `CheatsPage` is built from `CheatListener.Cheats` (button label = cheat code, activation via
+`CheatListener.Activate`), so every cheat registered with `cheatListener.Register(...)` appears in the menu
+automatically — in a Debug build including the `#if DEBUG` ones.
+
 **Adding a backend for a new target:** implement `IMenuBackend` in `Compat/Menu/` and provide a `MenuBackendFactory`
 with the same `Create(string bannerTitle, ILogger logger)` API, both included in `.csproj` with that target's
 `Condition`. Nothing in `Menu/` changes.

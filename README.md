@@ -137,7 +137,7 @@ These are the **default** hotkeys (they are defined in `Configs/KeyBinds.xml` an
 - **F5** – Open / close the GSW2 menu (requires LemonUI).
     - **Gamepad:** hold **LB** and press **D-pad Right**.
     - In the menu you can see whether GSW2 is working or paused and toggle the pause, examine yourself or the closest
-      ped, and get / remove a helmet.
+      ped, get / remove a helmet and activate cheats.
     - The menu, **End** and **F5** also work while GSW2 is paused; the other hotkeys don't.
 
 ---
@@ -146,7 +146,11 @@ These are the **default** hotkeys (they are defined in `Configs/KeyBinds.xml` an
 
 - _GSW_HEAL_ - Will instantly heal player
 - _GSW_KILL_PLAYER_ - Will instantly kill player
+- _GSW_FREE_BANDAGES_ - Will give the player 5 bandages
+- _GSW_FREE_PAINKILLERS_ - Will give the player 3 painkillers
 - _GSW_TEST_PED_ - Will create ped for tests
+
+All cheats are also available in the **Cheats** section of the GSW2 menu (unavailable while GSW2 is paused).
 
 ---
 
