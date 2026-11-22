@@ -175,7 +175,8 @@ RAGENativeUI):
 1. **Model** (`Menu/Model/`, namespace `GunshotWound2.Menu.Model`) – plain C#, no GTA / LemonUI types:
     - `IMenuPage` – `Title` + `Build(IMenuBuilder)`. The backend calls `Build` every time the page is shown (opening,
       entering a submenu, going back) and on `Refresh()`, so a page always reads the current game state.
-    - `IMenuBuilder` – `AddButton`, `AddSubmenu`, `AddCheckbox`, `AddSeparator`.
+   - `IMenuBuilder` – `AddButton`, `AddSubmenu`, `AddCheckbox`, `AddSeparator`, `AddLabel` (informational item without
+     action).
     - `IMenuBackend : IDisposable` – `IsVisible`, `Open`, `Close`, `Refresh`, `Process` (every frame). Implementations
       log errors instead of throwing.
     - `NullMenuBackend` – used when the UI library can't be loaded: the menu never opens, the rest of the mod keeps

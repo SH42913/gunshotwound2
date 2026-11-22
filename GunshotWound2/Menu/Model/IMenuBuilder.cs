@@ -6,5 +6,6 @@ namespace GunshotWound2.Menu.Model {
         void AddSubmenu(IMenuPage page, string description = null, bool enabled = true);
         void AddCheckbox(string label, string description, bool value, Action<bool> onChanged, bool enabled = true);
         void AddSeparator(string label = null);
+        void AddLabel(string label, string description = null, string rightLabel = null);
     }
 }

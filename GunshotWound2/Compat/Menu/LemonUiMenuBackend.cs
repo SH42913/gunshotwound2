@@ -232,6 +232,10 @@ namespace GunshotWound2.Compat {
             public void AddSeparator(string label = null) {
                 node.menu.Add(new NativeSeparatorItem(label ?? string.Empty));
             }
+
+            public void AddLabel(string label, string description = null, string rightLabel = null) {
+                node.menu.Add(new NativeItem(label ?? string.Empty, description ?? string.Empty, rightLabel ?? string.Empty));
+            }
         }
     }
 }
