@@ -9,6 +9,7 @@ using Unity.IL2CPP.CompilerServices;
 #endif
 
 namespace Leopotam.Localization {
+    using System;
     using System.Collections.Generic;
     using System.Runtime.CompilerServices;
     using Serialization.Csv;
@@ -82,6 +83,17 @@ namespace Leopotam.Localization {
             }
 
             return (token, false);
+        }
+
+        public string[] GetLanguages(string category) {
+            if (!_categories.TryGetValue(category, out var cat)) {
+                return [];
+            }
+
+            var languages = new string[cat.Langs.Count];
+            cat.Langs.Keys.CopyTo(languages, 0);
+            Array.Sort(languages, (a, b) => cat.Langs[a].CompareTo(cat.Langs[b]));
+            return languages;
         }
 
         public bool AddSource(string csv, string category) {

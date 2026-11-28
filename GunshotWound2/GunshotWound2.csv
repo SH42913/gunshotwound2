@@ -213,6 +213,9 @@ MenuSettingsCantDetectWeapon,Weapon detection errors,Ошибки определ
 MenuSettingsCantDetectWeaponDescription,Error notification when GSW2 can't detect weapon by damage,"Уведомление об ошибке, когда GSW2 не может определить оружие по урону",,,,,,,,,,,,
 MenuSettingsScreenEffects,Screen effects,Эффекты экрана,,,,,,,,,,,,
 MenuSettingsScreenEffectsDescription,PostFX screen effects for more immersive experience. Disable if they cause nausea,"Эффекты PostFX для большего погружения. Отключите, если они вызывают тошноту",,,,,,,,,,,,
+MenuLanguage,Language,Язык,,,,,,,,,,,,
+MenuLanguageDescription,Language of GSW2 texts. All translations except EN and RU were made by the community and can be incomplete,"Язык текстов GSW2. Все переводы, кроме EN и RU, сделаны сообществом и могут быть неполными",,,,,,,,,,,,
+MenuLanguageCurrent,Current,Текущий,,,,,,,,,,,,
 ,,,,,,,,,,,,,,
 ,,,,,,,,,,,,,,
 TranslationAuthor,"SH42913, sob, Bleak_Perspective, shoebyron",SH42913,"gand, Tricktrack2500",JaminFR,"MicroPanda123, dxmeg",kim GI,"AwesomeSmile, TheBrunoCA","Msquito AR, MilanesaZ",Swooshsy,"Ranshiine, HunterLies","Kwansy, HunterLies",HunterLies,,volc

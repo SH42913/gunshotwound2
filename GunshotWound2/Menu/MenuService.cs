@@ -10,15 +10,15 @@ namespace GunshotWound2.Menu {
         private const int REFRESH_INTERVAL_IN_MS = 500;
 
         private readonly SharedData sharedData;
-        private readonly ObjectPool pool = [];
-        private readonly MainMenuPage mainPage;
 
+        private ObjectPool pool;
+        private MainMenuPage mainPage;
+        private string pagesLanguage;
         private int nextRefreshTime;
 
         public MenuService(SharedData sharedData) {
             this.sharedData = sharedData;
-            mainPage = new MainMenuPage(sharedData);
-            Register(mainPage);
+            CreatePages();
 
             MainConfig mainConfig = sharedData.mainConfig;
             sharedData.inputListener.RegisterHotkey(mainConfig.MenuKey, Toggle, InputListener.InputLayer.Menu);
@@ -54,19 +54,42 @@ namespace GunshotWound2.Menu {
                 if (pool.AreAnyVisible) {
                     pool.HideAll();
                 } else if (sharedData.PlayerIsInitialized()) {
-                    mainPage.Visible = true;
-                    ScheduleRefresh();
+                    Open();
                 }
             } catch (Exception exception) {
                 HandleException(nameof(Toggle), exception);
             }
         }
 
+        private void Open() {
+            if (pagesLanguage != sharedData.mainConfig.Language) {
+                CreatePages();
+            }
+
+            mainPage.Visible = true;
+            ScheduleRefresh();
+        }
+
         private void Refresh() {
             ScheduleRefresh();
-            if (TryGetVisiblePage(out MenuPage page)) {
-                page.SafeRefresh();
+            if (!TryGetVisiblePage(out MenuPage page)) {
+                return;
             }
+
+            if (pagesLanguage != sharedData.mainConfig.Language) {
+                pool.HideAll();
+                Open();
+                return;
+            }
+
+            page.SafeRefresh();
+        }
+
+        private void CreatePages() {
+            pool = [];
+            mainPage = new MainMenuPage(sharedData);
+            Register(mainPage);
+            pagesLanguage = sharedData.mainConfig.Language;
         }
 
         private void ScheduleRefresh() {

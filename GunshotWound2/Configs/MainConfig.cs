@@ -112,7 +112,7 @@ namespace GunshotWound2.Configs {
                 section = nameof(FillNotifications);
                 doc = LoadDocument(scriptPath, NOTIFICATIONS_SECTION_NAME);
                 FillNotifications(doc);
-                UpdateLanguageFromGame(scriptPath, doc, NOTIFICATIONS_SECTION_NAME);
+                UpdateLanguageFromGame(scriptPath, doc);
             } catch (Exception e) {
                 return (false, $"Failed loading of {section}:\n{e.Message}", e.StackTrace);
             }
@@ -120,7 +120,7 @@ namespace GunshotWound2.Configs {
             return (true, null, null);
         }
 
-        private void UpdateLanguageFromGame(string scriptPath, XDocument doc, string sectionName) {
+        private void UpdateLanguageFromGame(string scriptPath, XDocument doc) {
             XElement root = doc.Element(NOTIFICATIONS_ROOT_NAME);
             if (root == null) {
                 return;
@@ -136,26 +136,19 @@ namespace GunshotWound2.Configs {
                 return;
             }
 
-            switch (Game.Language) {
-                case GTA.Language.American:          Language = "EN"; break;
-                case GTA.Language.French:            Language = "FR"; break;
-                case GTA.Language.German:            Language = "DE"; break;
-                case GTA.Language.Spanish:           Language = "SPA"; break;
-                case GTA.Language.Portuguese:        Language = "PT-BR"; break;
-                case GTA.Language.Polish:            Language = "PL"; break;
-                case GTA.Language.Russian:           Language = "RU"; break;
-                case GTA.Language.Korean:            Language = "KR"; break;
-                case GTA.Language.Japanese:          Language = "JP"; break;
-                case GTA.Language.Chinese:           Language = "ZH-HK"; break;
-                case GTA.Language.ChineseSimplified: Language = "ZH-CN"; break;
+            string gameLanguage = GetGameLanguage();
+            if (gameLanguage != null) {
+                Language = gameLanguage;
             }
 
             string nodeValue = languageNode.GetString();
-            if (Language != nodeValue) {
-                languageNode.SetAttributeValue("Value", Language);
+            if (Language == nodeValue) {
+                return;
+            }
 
-                string path = GetPathForSection(scriptPath, sectionName);
-                doc.Save(path);
+            (bool success, string reason) = TrySaveSetting(scriptPath, NOTIFICATIONS_SECTION_NAME, LANGUAGE_NODE_NAME, Language);
+            if (!success) {
+                throw new Exception(reason);
             }
         }
 
@@ -165,6 +158,33 @@ namespace GunshotWound2.Configs {
                                                                    bool value,
                                                                    string attributeName = "Value") {
             return TrySaveSetting(scriptPath, sectionName, elementName, value ? "TRUE" : "FALSE", attributeName);
+        }
+
+        public static (bool success, string reason) TrySaveSelectedLanguage(string scriptPath, string language) {
+            (bool success, string reason) = TrySaveSetting(scriptPath, NOTIFICATIONS_SECTION_NAME, LANGUAGE_NODE_NAME, language);
+            if (!success) {
+                return (false, reason);
+            }
+
+            bool isGameLanguage = string.Equals(language, GetGameLanguage(), StringComparison.OrdinalIgnoreCase);
+            return TrySaveSetting(scriptPath, NOTIFICATIONS_SECTION_NAME, "TakeLanguageFromGame", isGameLanguage);
+        }
+
+        private static string GetGameLanguage() {
+            return Game.Language switch {
+                GTA.Language.American          => "EN",
+                GTA.Language.French            => "FR",
+                GTA.Language.German            => "DE",
+                GTA.Language.Spanish           => "SPA",
+                GTA.Language.Portuguese        => "PT-BR",
+                GTA.Language.Polish            => "PL",
+                GTA.Language.Russian           => "RU",
+                GTA.Language.Korean            => "KR",
+                GTA.Language.Japanese          => "JP",
+                GTA.Language.Chinese           => "ZH-HK",
+                GTA.Language.ChineseSimplified => "ZH-CN",
+                _                              => null,
+            };
         }
 
         private static (bool success, string reason) TrySaveSetting(string scriptPath,

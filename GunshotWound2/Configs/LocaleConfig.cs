@@ -3,6 +3,7 @@
 
 namespace GunshotWound2.Configs {
     using System;
+    using System.Collections.Generic;
     using System.IO;
     using System.Reflection;
     using Leopotam.Localization;
@@ -11,6 +12,8 @@ namespace GunshotWound2.Configs {
         private const string DEFAULT_TRANSLATION_AUTHOR = "GSW2-community";
 
         private Localization localization;
+
+        public IReadOnlyList<string> Languages { get; private set; }
 
         public string HelmetProtectedYou;
         public string ArmorProtectedYou;
@@ -118,6 +121,9 @@ namespace GunshotWound2.Configs {
         public string MenuGiveUpConfirm;
         public string MenuSettings;
         public string MenuSettingsDescription;
+        public string MenuLanguage;
+        public string MenuLanguageDescription;
+        public string MenuLanguageCurrent;
         public string MenuSettingsInfo;
         public string MenuSettingsInfoDescription;
         public string MenuSettingsOtherPeds;
@@ -176,6 +182,8 @@ namespace GunshotWound2.Configs {
             if (!success) {
                 throw new Exception("Can't parse localization file");
             }
+
+            Languages = localization.GetLanguages(category: "Base");
 
             Type stringType = typeof(string);
             FieldInfo[] fields = typeof(LocaleConfig).GetFields(BindingFlags.Instance | BindingFlags.Public);

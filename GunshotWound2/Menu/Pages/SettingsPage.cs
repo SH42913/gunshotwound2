@@ -8,6 +8,8 @@ namespace GunshotWound2.Menu.Pages {
             LocaleConfig locale = sharedData.localeConfig;
             MainConfig mainConfig = sharedData.mainConfig;
 
+            AddPage(new LanguagePage(sharedData));
+
             AddCheckbox(locale.MenuSettingsInfo,
                         () => mainConfig.InfoMessages,
                         value => {
