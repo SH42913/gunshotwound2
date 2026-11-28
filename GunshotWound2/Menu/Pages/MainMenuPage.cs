@@ -15,6 +15,7 @@ namespace GunshotWound2.Menu.Pages {
             AddPage(new ExaminePage(sharedData));
             helmetItem = AddButton(locale.MenuHelmet, ToggleHelmet, availableOnPause: false);
             AddPage(new GiveUpPage(sharedData));
+            AddPage(new SettingsPage(sharedData));
             AddPage(new CheatsPage(sharedData));
             AddPage(new AboutPage(sharedData));
         }

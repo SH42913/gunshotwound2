@@ -99,6 +99,7 @@
     <Compile Include="Menu\Pages\ExaminePage.cs"/>
     <Compile Include="Menu\Pages\GiveUpPage.cs"/>
     <Compile Include="Menu\Pages\MainMenuPage.cs"/>
+    <Compile Include="Menu\Pages\SettingsPage.cs"/>
     <Compile Include="AssemblyInfo.cs" />
     <Compile Include="GlobalUsings.cs"/>
     <Compile Include="Configs\ArmorConfig.cs" />

@@ -7,6 +7,7 @@ namespace GunshotWound2.Menu {
         public readonly bool isAvailableOnPause;
         protected readonly SharedData sharedData;
         private readonly List<(NativeItem item, string description)> pauseLockedItems = [];
+        private readonly List<(NativeCheckboxItem item, Func<bool> getValue)> checkboxes = [];
         private readonly string pageDescription;
 
         protected bool IsPaused => sharedData.pauseService.State;
@@ -33,6 +34,7 @@ namespace GunshotWound2.Menu {
         public void SafeRefresh() {
             try {
                 RefreshPauseLockedItems();
+                SyncCheckboxes();
                 Refresh();
             } catch (Exception exception) {
                 LogException(nameof(Refresh), exception);
@@ -50,6 +52,32 @@ namespace GunshotWound2.Menu {
             };
 
             Add(item);
+            if (!availableOnPause) {
+                pauseLockedItems.Add((item, item.Description));
+            }
+
+            return item;
+        }
+
+        protected NativeCheckboxItem AddCheckbox(string title,
+                                                 Func<bool> getValue,
+                                                 Action<bool> setValue,
+                                                 string description = null,
+                                                 bool availableOnPause = true) {
+            var item = new NativeCheckboxItem(title ?? string.Empty, description ?? string.Empty, getValue());
+            item.CheckboxChanged += (_, _) => {
+                try {
+                    bool value = item.Checked;
+                    if (value != getValue()) {
+                        setValue(value);
+                    }
+                } catch (Exception exception) {
+                    LogException($"checkbox '{item.Title}'", exception);
+                }
+            };
+
+            Add(item);
+            checkboxes.Add((item, getValue));
             if (!availableOnPause) {
                 pauseLockedItems.Add((item, item.Description));
             }
@@ -77,6 +105,12 @@ namespace GunshotWound2.Menu {
             foreach ((NativeItem item, string description) in pauseLockedItems) {
                 item.Enabled = !isPaused;
                 SetDescription(item, isPaused ? sharedData.localeConfig.MenuUnavailableOnPause : description);
+            }
+        }
+
+        private void SyncCheckboxes() {
+            foreach ((NativeCheckboxItem item, Func<bool> getValue) in checkboxes) {
+                item.Checked = getValue();
             }
         }
 

@@ -18,6 +18,7 @@ namespace GunshotWound2.Configs {
         public const float DAMAGE_MODIFIER = 0.1f;
         public static readonly char[] Separator = [';',];
 
+        public const string NOTIFICATIONS_SECTION_NAME = "Notifications.xml";
         private const string NOTIFICATIONS_ROOT_NAME = "Notifications";
         private const string LANGUAGE_NODE_NAME = "Language";
         public const string EN_LOCALE_NAME = "EN";
@@ -109,10 +110,9 @@ namespace GunshotWound2.Configs {
                 FillHotkeysFrom(doc);
 
                 section = nameof(FillNotifications);
-                const string sectionName = "Notifications.xml";
-                doc = LoadDocument(scriptPath, sectionName);
+                doc = LoadDocument(scriptPath, NOTIFICATIONS_SECTION_NAME);
                 FillNotifications(doc);
-                UpdateLanguageFromGame(scriptPath, doc, sectionName);
+                UpdateLanguageFromGame(scriptPath, doc, NOTIFICATIONS_SECTION_NAME);
             } catch (Exception e) {
                 return (false, $"Failed loading of {section}:\n{e.Message}", e.StackTrace);
             }
@@ -157,6 +157,40 @@ namespace GunshotWound2.Configs {
                 string path = GetPathForSection(scriptPath, sectionName);
                 doc.Save(path);
             }
+        }
+
+        public static (bool success, string reason) TrySaveSetting(string scriptPath,
+                                                                   string sectionName,
+                                                                   string elementName,
+                                                                   bool value,
+                                                                   string attributeName = "Value") {
+            return TrySaveSetting(scriptPath, sectionName, elementName, value ? "TRUE" : "FALSE", attributeName);
+        }
+
+        private static (bool success, string reason) TrySaveSetting(string scriptPath,
+                                                                    string sectionName,
+                                                                    string elementName,
+                                                                    string value,
+                                                                    string attributeName = "Value") {
+            try {
+                string path = GetPathForSection(scriptPath, sectionName);
+                if (!File.Exists(path)) {
+                    return (false, $"GSW Config was not found at {path}");
+                }
+
+                XDocument doc = XDocument.Load(path, LoadOptions.PreserveWhitespace);
+                XElement element = doc.Root?.Element(elementName);
+                if (element == null) {
+                    return (false, $"Element {elementName} was not found in {sectionName}");
+                }
+
+                element.SetAttributeValue(attributeName, value);
+                doc.Save(path, SaveOptions.DisableFormatting);
+            } catch (Exception e) {
+                return (false, e.Message);
+            }
+
+            return (true, null);
         }
 
         public void ValidateConfigs(ILogger logger) {
