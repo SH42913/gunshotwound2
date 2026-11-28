@@ -41,7 +41,30 @@ namespace GunshotWound2.Utils {
             throw new Exception("Must not happen!");
         }
 
+        public static bool IsValidForWeightedRandom<T>((T value, int weight)[] array) {
+            if (array == null || array.Length < 1) {
+                return false;
+            }
+
+            long totalWeight = 0;
+            foreach ((T _, int weight) in array) {
+                if (weight < 0) {
+                    return false;
+                }
+
+                totalWeight += weight;
+            }
+
+            return totalWeight > 0;
+        }
+
         public static T GetValueWithWeights<T>(this IWeightedRandomizer<int> random, (T value, int weight)[] array) {
+#if DEBUG
+            if (!IsValidForWeightedRandom(array)) {
+                throw new ArgumentException("Weighted array must have positive total weight and no negative weights", nameof(array));
+            }
+#endif
+
             random.Clear();
             for (var i = 0; i < array.Length; i++) {
                 random.Add(i, array[i].weight);

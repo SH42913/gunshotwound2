@@ -14,6 +14,30 @@ namespace GunshotWound2.Configs {
             public void Validate(MainConfig mainConfig, ILogger logger);
         }
 
+        private sealed class ValidationLogger : ILogger {
+            private readonly ILogger logger;
+
+            public string sectionName;
+            public int errorCount;
+
+            public ValidationLogger(ILogger logger) {
+                this.logger = logger;
+            }
+
+            public void WriteInfo(string message) {
+                logger.WriteInfo($"{sectionName}: {message}");
+            }
+
+            public void WriteWarning(string message) {
+                logger.WriteWarning($"{sectionName}: {message}");
+            }
+
+            public void WriteError(string message) {
+                errorCount++;
+                logger.WriteError($"{sectionName}: {message}");
+            }
+        }
+
         public const string WEIGHT_ATTRIBUTE_NAME = "Weight";
         public const float DAMAGE_MODIFIER = 0.1f;
         public static readonly char[] Separator = [';',];
@@ -213,10 +237,14 @@ namespace GunshotWound2.Configs {
             return (true, null);
         }
 
-        public void ValidateConfigs(ILogger logger) {
+        public bool ValidateConfigs(ILogger logger) {
+            var validationLogger = new ValidationLogger(logger);
             foreach (IConfig config in configs) {
-                config.Validate(this, logger);
+                validationLogger.sectionName = config.sectionName;
+                config.Validate(this, validationLogger);
             }
+
+            return validationLogger.errorCount < 1;
         }
 
         private static XDocument LoadDocument(string scriptPath, string sectionName) {

@@ -52,13 +52,13 @@ namespace GunshotWound2.Configs {
 
         public void Validate(MainConfig mainConfig, ILogger logger) {
             if (Levels.Length < 1) {
-                logger.WriteError("There's no any armor levels, GSW will not use armor feature");
+                logger.WriteError("There are no armor levels");
                 return;
             }
 
             foreach (Level level in Levels) {
                 if (level.MaxValue < MIN_ARMOR_VALUE) {
-                    logger.WriteWarning($"MaxValue for {level.Key} must be positive");
+                    logger.WriteError($"{nameof(Level.MaxValue)} for {level.Key} must be positive");
                 }
 
                 if (string.IsNullOrWhiteSpace(level.TestRound)) {
@@ -90,7 +90,7 @@ namespace GunshotWound2.Configs {
         }
 
         public bool TryGetArmorLevel(int armor, out Level level) {
-            if (armor < MIN_ARMOR_VALUE) {
+            if (armor < MIN_ARMOR_VALUE || Levels.Length < 1) {
                 level = default;
                 return false;
             }

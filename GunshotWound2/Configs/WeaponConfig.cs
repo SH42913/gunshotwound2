@@ -83,12 +83,12 @@ namespace GunshotWound2.Configs {
         public float HardRunOverVehMassReference;
         public float CarCrashReferenceSpeed;
 
-        public Weapon Stun => Weapons.First(x => x.Key == nameof(Stun));
-        public Weapon LightFall => Weapons.First(x => x.Key == nameof(LightFall));
-        public Weapon HardFall => Weapons.First(x => x.Key == nameof(HardFall));
-        public Weapon LightRunOverCar => Weapons.First(x => x.Key == nameof(LightRunOverCar));
-        public Weapon HardRunOverCar => Weapons.First(x => x.Key == nameof(HardRunOverCar));
-        public Weapon CarCrash => Weapons.First(x => x.Key == nameof(CarCrash));
+        public Weapon Stun;
+        public Weapon LightFall;
+        public Weapon HardFall;
+        public Weapon LightRunOverCar;
+        public Weapon HardRunOverCar;
+        public Weapon CarCrash;
 
         public string sectionName => "Weapons.xml";
 
@@ -107,6 +107,13 @@ namespace GunshotWound2.Configs {
 
             XElement weaponsNode = root.Element(nameof(Weapons))!;
             Weapons = weaponsNode.Elements().Select(GetStatsForWeapon).ToArray();
+
+            Stun = FindWeapon(nameof(Stun));
+            LightFall = FindWeapon(nameof(LightFall));
+            HardFall = FindWeapon(nameof(HardFall));
+            LightRunOverCar = FindWeapon(nameof(LightRunOverCar));
+            HardRunOverCar = FindWeapon(nameof(HardRunOverCar));
+            CarCrash = FindWeapon(nameof(CarCrash));
 
             const string minSpeedName = "MinSpeed";
             LightFallThreshold = weaponsNode.Element(nameof(LightFall)).GetFloat(minSpeedName);
@@ -129,31 +136,58 @@ namespace GunshotWound2.Configs {
                 logger.WriteWarning($"{invalidWeapon} is not valid weapon. GSW2 will ignore it.");
             }
 
+            ValidateSpecialWeapon(Stun, nameof(Stun), logger);
+            ValidateSpecialWeapon(LightFall, nameof(LightFall), logger);
+            ValidateSpecialWeapon(HardFall, nameof(HardFall), logger);
+            ValidateSpecialWeapon(LightRunOverCar, nameof(LightRunOverCar), logger);
+            ValidateSpecialWeapon(HardRunOverCar, nameof(HardRunOverCar), logger);
+            ValidateSpecialWeapon(CarCrash, nameof(CarCrash), logger);
+
+            Dictionary<string, WoundConfig.Wound> wounds = mainConfig.woundConfig.Wounds;
             foreach (Weapon weapon in Weapons) {
                 foreach ((string key, int _) in weapon.Wounds) {
-                    if (!mainConfig.woundConfig.Wounds.ContainsKey(key)) {
-                        logger.WriteWarning($"{weapon.Key} has invalid wound {key}");
+                    if (!wounds.ContainsKey(key)) {
+                        logger.WriteError($"{weapon.Key} has invalid wound {key}");
                     }
                 }
 
-                if (!string.IsNullOrEmpty(weapon.TakedownWound) && !mainConfig.woundConfig.Wounds.ContainsKey(weapon.TakedownWound)) {
-                    logger.WriteWarning($"{weapon.Key} has invalid TakedownWound {weapon.TakedownWound}");
+                if (weapon.Key != nameof(Stun) && !RandomExtensions.IsValidForWeightedRandom(weapon.Wounds)) {
+                    logger.WriteError($"{weapon.Key} must have at least one wound with positive weight and no negative weights");
                 }
 
-                if (!string.IsNullOrEmpty(weapon.TangentialWound)
-                    && !mainConfig.woundConfig.Wounds.ContainsKey(weapon.TangentialWound)) {
-                    logger.WriteWarning($"{weapon.Key} has invalid TangentialWound {weapon.TangentialWound}");
+                if (!string.IsNullOrEmpty(weapon.TakedownWound) && !wounds.ContainsKey(weapon.TakedownWound)) {
+                    logger.WriteError($"{weapon.Key} has invalid TakedownWound {weapon.TakedownWound}");
+                }
+
+                if (!string.IsNullOrEmpty(weapon.TangentialWound) && !wounds.ContainsKey(weapon.TangentialWound)) {
+                    logger.WriteError($"{weapon.Key} has invalid TangentialWound {weapon.TangentialWound}");
                 }
 
                 bool isValidArmor = string.IsNullOrEmpty(weapon.SafeArmorLevel)
                                     || Array.Exists(mainConfig.armorConfig.Levels, x => x.Key == weapon.SafeArmorLevel);
 
                 if (!isValidArmor) {
-                    logger.WriteWarning($"{weapon.Key} has invalid armor level {weapon.SafeArmorLevel}");
+                    logger.WriteError($"{weapon.Key} has invalid armor level {weapon.SafeArmorLevel}");
                 }
             }
 
             SuggestWeapons(logger);
+        }
+
+        private Weapon FindWeapon(string key) {
+            foreach (Weapon weapon in Weapons) {
+                if (weapon.Key == key) {
+                    return weapon;
+                }
+            }
+
+            return default;
+        }
+
+        private static void ValidateSpecialWeapon(in Weapon weapon, string key, ILogger logger) {
+            if (!weapon.IsValid) {
+                logger.WriteError($"Special weapon {key} is missing in {nameof(Weapons)}");
+            }
         }
 
         private void SuggestWeapons(ILogger logger) {

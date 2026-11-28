@@ -124,7 +124,13 @@ namespace GunshotWound2 {
             }
 
             sharedData.logger.WriteInfo("GSW2 is validating configs...");
-            sharedData.mainConfig.ValidateConfigs(sharedData.logger);
+            if (!sharedData.mainConfig.ValidateConfigs(sharedData.logger)) {
+                const string message = "GSW2 found errors in configs and won't start!\nSee ScriptHookVDotNet.log for details";
+                sharedData.notifier.ShowOne($"~r~{message}", blinking: true);
+                sharedData.logger.WriteError(message);
+                Abort();
+                return false;
+            }
 
             sharedData.logger.WriteInfo("GSW2 is loading localization...");
             (success, reason) = sharedData.localeConfig.TryToLoad(sharedData.scriptPath, sharedData.mainConfig.Language);

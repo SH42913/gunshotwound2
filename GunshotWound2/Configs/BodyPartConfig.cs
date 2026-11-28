@@ -118,16 +118,37 @@ namespace GunshotWound2.Configs {
         }
 
         public void Validate(MainConfig mainConfig, ILogger logger) {
+            if (BodyParts.Length < 1) {
+                logger.WriteError("There are no body parts");
+                return;
+            }
+
+            if (!Array.Exists(BodyParts, x => x.Bones.Contains((int)Bone.SkelRoot))) {
+                logger.WriteError($"There is no body part with bone {nameof(Bone.SkelRoot)}");
+            }
+
             foreach (BodyPart bodyPart in BodyParts) {
                 foreach ((string key, int _) in bodyPart.BluntTraumas) {
                     if (!IsValidTrauma(key)) {
-                        logger.WriteWarning($"{bodyPart.Key} has invalid blunt trauma {key}");
+                        logger.WriteError($"{bodyPart.Key} has invalid blunt trauma {key}");
                     }
                 }
 
                 foreach ((string key, int _) in bodyPart.PenetratingTraumas) {
                     if (!IsValidTrauma(key)) {
-                        logger.WriteWarning($"{bodyPart.Key} has invalid penetrating trauma {key}");
+                        logger.WriteError($"{bodyPart.Key} has invalid penetrating trauma {key}");
+                    }
+                }
+
+                if (bodyPart.TraumaChance > 0f) {
+                    if (!RandomExtensions.IsValidForWeightedRandom(bodyPart.BluntTraumas)) {
+                        logger.WriteError(
+                            $"{bodyPart.Key} has {nameof(BodyPart.TraumaChance)}, but no blunt traumas with positive weight");
+                    }
+
+                    if (!RandomExtensions.IsValidForWeightedRandom(bodyPart.PenetratingTraumas)) {
+                        logger.WriteError(
+                            $"{bodyPart.Key} has {nameof(BodyPart.TraumaChance)}, but no penetrating traumas with positive weight");
                     }
                 }
             }
