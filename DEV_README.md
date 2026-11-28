@@ -186,9 +186,14 @@ The in-game menu is a **utility, not an ECS feature**: it has no systems or comp
   menu never stops the mod. The entry point calls `Update()` before
   the paused-ECS block, so the menu works while the mod is paused and requests from menu items are handled in the same
   frame.
+- Language change: texts of items are set in constructors of pages, so `MenuService` remembers the language the pages
+  were created with (`pagesLanguage`). When `Refresh()` sees that `mainConfig.Language` differs, it closes the menu and
+  opens it again; `Open()` recreates all pages in a new `ObjectPool` if the language differs (the old pool is dropped).
+  So the player sees the main page in the new language at most 0.5 s after choosing it.
 - `MenuPage : NativeMenu` – base class of pages (`Menu/Pages/`). A page passes its subtitle and description (shown on
   its submenu item in the parent page) to the base constructor, creates its items **once** in the constructor
-  (`AddButton`, `AddLabel`, `AddPage` for a submenu) and overrides `Refresh()` to update their properties (`Enabled`,
+  (`AddButton`, `AddCheckbox`, `AddLabel`, `AddPage` for a submenu) and overrides `Refresh()` to update their
+  properties (`Enabled`,
   `Description`, `AltTitle`). `Refresh()` runs on `Opening` and periodically while the page is shown. Don't recreate
   items in `Refresh()` of a visible page: restoring the selection after `Clear()` goes through
   `NativeMenu.SelectedIndex`, whose setter plays a sound. Item actions and `Refresh()` are wrapped in `try/catch` with
@@ -198,6 +203,20 @@ The in-game menu is a **utility, not an ECS feature**: it has no systems or comp
   disables such items while the mod is paused (description becomes `MenuUnavailableOnPause`) and restores them
   after, before calling `Refresh()`, so pages don't toggle such items themselves; `Refresh()` checks the protected
   `IsPaused` to skip updating a description that the base class has replaced.
+- `AddCheckbox(title, getValue, setValue, description, availableOnPause)` – the base class sets `Checked` from
+  `getValue()` on every refresh, so the checkbox stays actual if the value was changed elsewhere. LemonUI raises
+  `CheckboxChanged` from the `Checked` setter too, so `setValue` is called only when `Checked` differs from
+  `getValue()`, i.e. on a real change by the player.
+
+**Settings page:** `SettingsPage` (available on pause, nothing there goes through ECS) has checkboxes for notification
+flags of `MainConfig` (applied via `ApplyTo(notifier)` or read by systems directly) and `UseScreenEffects` (also sets
+`cameraService.useScreenEffects`). Every change is saved immediately with `MainConfig.TrySaveSetting(scriptPath,
+sectionName, elementName, value, attributeName)`: it loads the XML with `PreserveWhitespace`, replaces one attribute
+and saves with `DisableFormatting`, so comments and formatting stay. A failed save is only logged, the value is
+already applied in memory. `LanguagePage` lists `LocaleConfig.Languages` (language columns of `GunshotWound2.csv`,
+taken from the parsed localization via `Localization.GetLanguages`); choosing one reloads `LocaleConfig` and saves it
+with `MainConfig.TrySaveSelectedLanguage`, which also sets `TakeLanguageFromGame` (`TRUE` only for the game
+language, see `MainConfig.GetGameLanguage`).
 
 **Adding a page:** derive from `MenuPage` in `Menu/Pages/`, create items in the constructor, update them in
 `Refresh()`, add it from a parent page via `AddPage(page)`; pass the description and `availableOnPause: false` (if

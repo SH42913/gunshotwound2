@@ -115,7 +115,11 @@ To fix this:
 ### 🌍 Localization & Contribution
 
 **Q: How can I change the language of the mod?**\
-**A:** All in-game text and notifications are stored in `Configs/Notifications.xml`. You can translate them there.
+**A:** Open the GSW2 menu (**F5**) → **Settings** → **Language** and pick one, the menu and new notifications switch to
+it
+immediately. You can also set `Language` in `Configs/Notifications.xml`. By default GSW2 takes the language of the game
+(`TakeLanguageFromGame`); choosing a different language in the menu turns that off, choosing the game language turns it
+back on. All texts are stored in `GunshotWound2.csv`, you can translate them there.
 
 **Q: How can I help with the mod’s development?**\
 **A:** I'm always looking for help! You can contribute to localizations via [our Google Sheets](https://docs.google.com/spreadsheets/d/1TY0nSEJMDmypkYrcVUBlMG3HIAEW075dCOtxXgW5UJ0/edit) or join [our Discord community](https://discord.gg/NSsw7cYhUR) to suggest new features and balance changes.
@@ -138,7 +142,9 @@ These are the **default** hotkeys (they are defined in `Configs/KeyBinds.xml` an
 - **F5** – Open / close the GSW2 menu.
     - **Gamepad:** hold **LB** and press **D-pad Right**.
     - In the menu you can see whether GSW2 is working or paused and toggle the pause, examine yourself or the closest
-      ped, get / remove a helmet, give up (same as **Delete**, with confirmation) and activate cheats.
+      ped, get / remove a helmet, give up (same as **Delete**, with confirmation), change settings and activate cheats.
+  - **Settings:** language, notification categories, help tips, hit and weapon detection notifications, screen
+    effects. Changes apply immediately and are saved to `Configs/Notifications.xml` and `Configs/Player.xml`.
     - The menu, **End** and **F5** also work while GSW2 is paused; the other hotkeys don't.
 
 ---

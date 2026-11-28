@@ -59,7 +59,8 @@ If GSW2 stops working after an edit, restore your backup and re‑apply changes 
 - `PainSlowMo`: Enables **adrenaline slow‑motion** based on pain level.
   - Negative value (default `-1`) disables this feature.
   - Positive value like `0.7` means time never slows below 70% normal speed.
-- `UseScreenEffects`: Enable/disable PostFX (screen effects) for immersion.
+- `UseScreenEffects`: Enable/disable PostFX (screen effects) for immersion. Can also be toggled in the GSW2 menu
+  (**Settings**).
 - `PainShockThreshold`: Pain value at which you fall unconscious.
 - `PainRecoverySpeed`, `BleedHealSpeed`, `SelfHealingRate`: Speeds for pain relief, natural wound closure and passive healing.
 - `HelmetCost`: Money required to buy a helmet via the hotkey (see KeyBinds).
@@ -331,6 +332,8 @@ You can customize **how generous** the system is with medical supplies and how s
 - `<Language Value="EN"/>`:
   - Supported codes: `EN,RU,DE,FR,PL,KR,PT-BR,SPA,SWE,JP,ZH-HK,ZH-CN,FA,FI` (and potential future updates).
   - This both picks a language and must match a column in `GunshotWound2.csv`.
+- `<TakeLanguageFromGame Value="TRUE"/>`: When `TRUE`, GSW2 replaces `Language` with the game language on start (if
+  there is a translation for it).
 - `<HelpTips Enabled="" TipDurationInSec="" MinIntervalInSec="" MaxIntervalInSec=""/>`:
   - Toggle contextual helper tips and how often they appear.
 - `<HitNotification Enabled="TRUE"/>`: Show hit markers (body part + wound).
@@ -340,6 +343,13 @@ You can customize **how generous** the system is with medical supplies and how s
 - `<Critical Value="TRUE"/>`: Important messages about serious injuries, armor penetration, etc.
 
 If you want a **minimal HUD/UI**, you can set some of these flags to `FALSE` while keeping the simulation intact.
+
+**Changing from the in-game menu:** GSW2 menu → **Settings** toggles `Info`, `OtherPeds`, `Wounds`, `Critical`,
+`HelpTips` (`Enabled`), `HitNotification`, `CantDetectWeaponNotification` and `UseScreenEffects` of
+`GunshotWound2.Player.xml`. A change applies immediately and is written to the file at once: only the attribute is
+replaced, comments and other values are kept. **Settings → Language** writes `Language` and `TakeLanguageFromGame`:
+`TRUE` if the chosen language is the game language, `FALSE` otherwise (so the game language doesn't override the choice
+on the next start).
 
 ---
 

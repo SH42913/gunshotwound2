@@ -8,7 +8,8 @@
     With your help more languages will be available in the next release! -->
     
     <TakeLanguageFromGame Value="TRUE"/>
-    <!-- If it's TRUE, GSW will refresh Language entry using game language -->
+    <!-- If it's TRUE, GSW will refresh Language entry using game language.
+    Choosing a language in GSW2 menu sets it to TRUE for the game language and to FALSE for any other. -->
 
     <HelpTips Enabled="TRUE" TipDurationInSec="5" MinIntervalInSec="60" MaxIntervalInSec="180"/>
     <!-- Help messages you will see in the left upper corner. They will appear in interval between Min and Max. -->
