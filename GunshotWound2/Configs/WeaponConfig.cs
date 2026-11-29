@@ -276,10 +276,10 @@ namespace GunshotWound2.Configs {
                 return hash;
             }
 
-            weaponString = weaponString.ToUpper();
-            string name = weaponString.StartsWith(WEAPON_PREFIX)
-                          || weaponString.StartsWith(GADGET_PREFIX)
-                          || weaponString.StartsWith(VEHICLE_WEAPON_PREFIX)
+            weaponString = weaponString.ToUpperInvariant();
+            string name = weaponString.StartsWith(WEAPON_PREFIX, StringComparison.Ordinal)
+                          || weaponString.StartsWith(GADGET_PREFIX, StringComparison.Ordinal)
+                          || weaponString.StartsWith(VEHICLE_WEAPON_PREFIX, StringComparison.Ordinal)
                     ? weaponString
                     : fallbackPrefix + weaponString;
 
