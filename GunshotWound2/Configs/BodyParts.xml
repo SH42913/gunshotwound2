@@ -73,12 +73,13 @@
             <Trauma Key="ClosedFracturePelvis" Weight="5"/>
         </BluntTraumas>
         <PenetratingTraumas>
-            <Trauma Key="BowelInjury" Weight="40"/>
+            <Trauma Key="BowelInjury" Weight="35"/>
             <Trauma Key="LiverInjury" Weight="25"/>
             <Trauma Key="Hemoperitoneum" Weight="15"/>
             <Trauma Key="HeavyArterialBleed" Weight="10"/>
             <Trauma Key="StomachInjury" Weight="5"/>
             <Trauma Key="SpineFracture" Weight="5"/>
+            <Trauma Key="GreatVesselBleed" Weight="5"/>
         </PenetratingTraumas>
     </BodyPart>
 

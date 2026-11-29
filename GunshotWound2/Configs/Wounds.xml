@@ -16,8 +16,8 @@
     <DelayedPainPercent Value="0.65"/>
     <!-- 0.65 means 65% of wound pain will be applied with delay(because of adrenaline) -->
 
-    <DelayedPainSpeed Value="1.5"/>
-    <!-- 1.5 means 1.5 point of delayed pain will be applied back per one second -->
+    <DelayedPainSpeed Value="2.0"/>
+    <!-- 2.0 means 2.0 points of delayed pain will be applied back per one second -->
 
     <PainfulWoundPercent Value="0.4"/>
     <!-- Any wound with value more than PainfulWoundPercent * MaxPain will add painful-wound effects -->
