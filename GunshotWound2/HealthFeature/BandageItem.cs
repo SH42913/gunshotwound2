@@ -66,10 +66,10 @@ namespace GunshotWound2.HealthFeature {
         }
 
         private static bool ProgressAction(SharedData sharedData, EcsEntity owner, EcsEntity target, out string message) {
-            ref Health health = ref target.GetComponent<Health>();
+            ref Health health = ref target.GetComponent<Health>(out bool hasHealth);
             ref ConvertedPed convertedMedic = ref owner.GetComponent<ConvertedPed>();
             ref ConvertedPed convertedTarget = ref target.GetComponent<ConvertedPed>();
-            if (CheckBandagingConditions(convertedTarget, convertedMedic, health)) {
+            if (hasHealth && CheckBandagingConditions(convertedTarget, convertedMedic, health)) {
                 if (convertedMedic.isPlayer && convertedMedic.thisPed.CurrentVehicle.IsValid()) {
                     PlayerEffects.DisableVehicleControlThisFrame();
                 }
@@ -83,12 +83,20 @@ namespace GunshotWound2.HealthFeature {
         }
 
         private static bool FinishAction(SharedData sharedData, EcsEntity owner, EcsEntity target, out string message) {
+            ref Health health = ref target.GetComponent<Health>(out bool hasHealth);
+            if (!hasHealth || health.isDead || health.bleedingToBandage.IsNullOrDisposed()) {
+#if DEBUG
+                sharedData.logger.WriteInfo("There's no bleeding to bandage at finish");
+#endif
+                message = sharedData.localeConfig.BandageFailed;
+                return false;
+            }
+
             ref ConvertedPed convertedTarget = ref target.GetComponent<ConvertedPed>();
             if (owner != target && !convertedTarget.isRagdoll) {
                 convertedTarget.thisPed.PlayAmbientSpeech("GENERIC_THANKS", SpeechModifier.AllowRepeat);
             }
 
-            ref Health health = ref target.GetComponent<Health>();
             ref Bleeding bleeding = ref health.bleedingToBandage.GetComponent<Bleeding>();
             bleeding.severity *= 0.5f;
 

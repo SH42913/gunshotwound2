@@ -50,8 +50,14 @@ namespace GunshotWound2.InventoryFeature {
                 ref CurrentlyUsingItem currentUsing = ref owner.GetComponent<CurrentlyUsingItem>();
                 currentUsing.remainingTime -= deltaTime;
 
+                bool ownerExists = convertedPed.thisPed.Exists();
                 bool removeProgress;
-                if (!convertedPed.thisPed.Exists() || convertedPed.thisPed.IsDead) {
+                if (!ownerExists || convertedPed.thisPed.IsDead) {
+                    removeProgress = true;
+                } else if (!IsValidTarget(currentUsing.target)) {
+#if DEBUG
+                    sharedData.logger.WriteInfo($"Target of {currentUsing.itemTemplate.key} of {inventory.modelHash} is gone");
+#endif
                     removeProgress = true;
                 } else if (currentUsing.remainingTime > 0f) {
                     UpdateUsing(owner, inventory, currentUsing, out removeProgress);
@@ -61,10 +67,22 @@ namespace GunshotWound2.InventoryFeature {
                 }
 
                 if (removeProgress) {
-                    convertedPed.thisPed.Task.ClearSecondary();
+                    if (ownerExists) {
+                        convertedPed.thisPed.Task.ClearSecondary();
+                    }
+
                     owner.RemoveComponent<CurrentlyUsingItem>();
                 }
             }
+        }
+
+        private static bool IsValidTarget(EcsEntity target) {
+            if (target.IsNullOrDisposed()) {
+                return false;
+            }
+
+            ref ConvertedPed convertedTarget = ref target.GetComponent<ConvertedPed>(out bool hasPed);
+            return hasPed && convertedTarget.thisPed.Exists();
         }
 
         private void ProcessRequests() {
@@ -114,6 +132,14 @@ namespace GunshotWound2.InventoryFeature {
             }
 
             EcsEntity target = request.target ?? owner;
+            if (!IsValidTarget(target)) {
+#if DEBUG
+                sharedData.logger.WriteInfo($"Can't use {item.key} of {inventory.modelHash}, target is gone");
+#endif
+                message = null;
+                return false;
+            }
+
             if (item.startAction.Invoke(sharedData, owner, target, out message)) {
                 ref ConvertedPed convertedOwner = ref owner.GetComponent<ConvertedPed>();
                 ref ConvertedPed convertedTarget = ref target.GetComponent<ConvertedPed>();
