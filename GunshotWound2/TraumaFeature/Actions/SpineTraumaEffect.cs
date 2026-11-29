@@ -20,7 +20,7 @@ namespace GunshotWound2.TraumaFeature {
 
             entity.world.GetRequest<WeaponDropRequest>().Publish(new WeaponDropRequest {
                 target = entity,
-            });
+            }, allowNextFrame: true);
 
             Ped ped = convertedPed.thisPed;
             if (PedEffects.OnAnyBike(ped)) {

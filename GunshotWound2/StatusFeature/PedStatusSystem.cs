@@ -129,7 +129,7 @@ namespace GunshotWound2.StatusFeature {
 
                 World.GetRequest<WeaponDropRequest>().Publish(new WeaponDropRequest {
                     target = entity,
-                });
+                }, allowNextFrame: true);
             }
 
             convertedPed.status = curStatus;

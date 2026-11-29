@@ -230,7 +230,7 @@ namespace GunshotWound2.WoundFeature {
 #endif
             World.GetRequest<WeaponDropRequest>().Publish(new WeaponDropRequest {
                 target = target,
-            });
+            }, allowNextFrame: true);
         }
 
         private bool ShouldCreateTrauma(in WoundConfig.Wound wound, in PedHitData hitData) {

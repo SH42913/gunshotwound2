@@ -28,7 +28,7 @@ namespace GunshotWound2.TraumaFeature {
 
             entity.world.GetRequest<WeaponDropRequest>().Publish(new WeaponDropRequest {
                 target = entity,
-            });
+            }, allowNextFrame: true);
 
             if (convertedPed.thisPed.IsClimbing || convertedPed.thisPed.IsClimbingLadder) {
                 convertedPed.RequestRagdoll(1000);

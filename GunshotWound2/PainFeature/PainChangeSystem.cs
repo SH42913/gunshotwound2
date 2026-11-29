@@ -217,7 +217,7 @@ namespace GunshotWound2.PainFeature {
                 } else if (hasHitData && hitData.bodyPart.IsValid && hitData.bodyPart.IsRightArm()) {
                     World.GetRequest<WeaponDropRequest>().Publish(new WeaponDropRequest {
                         target = entity,
-                    });
+                    }, allowNextFrame: true);
                 }
             }
         }
