@@ -713,7 +713,7 @@
             </Wounds>
         </LightFall>
 
-        <HardFall MinSpeed="7.0" DamageMult="2.0" BleedMult="1.0" PainMult="1.0"
+        <HardFall MinSpeed="7.0" HitsExponent="2" DamageMult="2.0" BleedMult="1.0" PainMult="1.0"
                   SafeArmorLevel="TypeIV" ArmorDamage="3"
                   UseRandomBone="TRUE" ChanceToCauseTrauma="0.6" HelmetSafeChance="0.7">
             <Wounds>
@@ -734,7 +734,7 @@
             </Wounds>
         </LightRunOverCar>
 
-        <HardRunOverCar MinSpeed="8.0" DamageMult="2.0" BleedMult="1.0" PainMult="1.2"
+        <HardRunOverCar MinSpeed="8.0" HitsExponent="2" DamageMult="2.0" BleedMult="1.0" PainMult="1.2"
                         SafeArmorLevel="TypeIV" ArmorDamage="5"
                         ChanceToCauseTrauma="0.6" HelmetSafeChance="0.7" VehMassReference="1500">
             <Wounds>
@@ -745,7 +745,7 @@
             </Wounds>
         </HardRunOverCar>
 
-        <CarCrash ReferenceSpeed="8.0" DamageMult="0.5" BleedMult="0.5" PainMult="0.8"
+        <CarCrash ReferenceSpeed="10.0" HitsExponent="2" DamageMult="0.5" BleedMult="0.5" PainMult="0.8"
                   SafeArmorLevel="TypeIV" ArmorDamage="3"
                   UseRandomBone="TRUE" ChanceToCauseTrauma="0.7" HelmetSafeChance="1.0">
             <Wounds>

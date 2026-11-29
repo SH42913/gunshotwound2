@@ -10,6 +10,8 @@ namespace GunshotWound2.HitDetection {
     using Utils;
 
     public sealed class WeaponHitSystem : ISystem {
+        private const int MAX_IMPACT_HITS = 10;
+
         private readonly SharedData sharedData;
 
         private Filter damagedPeds;
@@ -272,10 +274,8 @@ namespace GunshotWound2.HitDetection {
 #if DEBUG
                 sharedData.logger.WriteInfo($"HardHitMult:{hardHitMult}, MassMult:{massMult}");
 #endif
-                hitCount = (int)Math.Ceiling(hardHitMult * massMult);
-                if (hitCount < 1) {
-                    hitCount = 1;
-                }
+                double speedFactor = Math.Pow(hardHitMult, WeaponConfig.HardRunOverHitsExponent);
+                hitCount = MathHelpers.Clamp((int)Math.Ceiling(speedFactor * massMult), 1, MAX_IMPACT_HITS);
 
                 return WeaponConfig.HardRunOverCar;
             } else if (relativeSpeed < WeaponConfig.LightRunOverThreshold) {
@@ -293,7 +293,8 @@ namespace GunshotWound2.HitDetection {
             sharedData.logger.WriteInfo($"It is fall damage with speed {pedSpeed}, hardMult:{hardFallMult}");
 #endif
             if (hardFallMult > 1f) {
-                hitCount = (int)Math.Round(hardFallMult);
+                double speedFactor = Math.Pow(hardFallMult, WeaponConfig.HardFallHitsExponent);
+                hitCount = MathHelpers.Clamp((int)Math.Round(speedFactor), 1, MAX_IMPACT_HITS);
                 return WeaponConfig.HardFall;
             } else if (pedSpeed < WeaponConfig.LightFallThreshold) {
                 hitCount = 0;
@@ -312,11 +313,8 @@ namespace GunshotWound2.HitDetection {
                 sharedData.logger.WriteInfo($"It is car crash damage at speed {maxSpeed}, hardMult:{hardMult}");
 #endif
 
-                hitCount = (int)Math.Round(hardMult);
-                if (hitCount < 1) {
-                    hitCount = 1;
-                }
-
+                double speedFactor = Math.Pow(hardMult, WeaponConfig.CarCrashHitsExponent);
+                hitCount = MathHelpers.Clamp((int)Math.Round(speedFactor), 1, MAX_IMPACT_HITS);
                 return WeaponConfig.CarCrash;
             } else {
 #if DEBUG

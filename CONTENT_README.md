@@ -225,6 +225,19 @@ durability cap by itself—hits still subtract `ArmorDamage` from the ped’s ar
   - `<Wounds>` list:
     - `<Wound Key="LaceratingGsw" Weight="50"/>` etc., referencing keys in `Configs\Wounds.xml`.
 
+**Falls, run-overs and car crashes** (special entries `LightFall`, `HardFall`, `LightRunOverCar`, `HardRunOverCar`,
+`CarCrash`):
+
+- `MinSpeed`: Speed (m/s) from which this entry is used.
+- `HitsExponent` (`HardFall`, `HardRunOverCar`, `CarCrash`): How the number of hits grows with speed. Hits = (speed /
+  `MinSpeed`) ^
+  `HitsExponent`, capped at 20. `2` (default in the config) follows impact energy, which grows with the square of speed:
+  a 10 m fall gives 4 hits, a 20 m fall gives 8. `1` (default when the attribute is missing) gives linear growth.
+- `VehMassReference` (`HardRunOverCar`): Vehicle mass that counts as 1×; heavier vehicles add more hits.
+- `ReferenceSpeed` (`CarCrash`): Player speed (m/s) right before hitting a wall or a tree that counts as one hit. With
+  `HitsExponent` the hits are (speed / `ReferenceSpeed`) ^ `HitsExponent`, capped at 20: with `ReferenceSpeed="10"` and
+  `HitsExponent="2"` a crash at 50 km/h gives 2 hits, at 100 km/h — 8. NPCs always get one hit.
+
 **Adding support for a new weapon (from another mod):**
 1. Identify the weapon’s hash/name (from the weapon mod).
 2. Decide which existing ammo profile best matches (e.g. another 9x19 pistol).

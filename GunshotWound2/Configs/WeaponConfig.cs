@@ -82,6 +82,9 @@ namespace GunshotWound2.Configs {
         public float HardRunOverThreshold;
         public float HardRunOverVehMassReference;
         public float CarCrashReferenceSpeed;
+        public float HardFallHitsExponent;
+        public float HardRunOverHitsExponent;
+        public float CarCrashHitsExponent;
 
         public Weapon Stun;
         public Weapon LightFall;
@@ -123,6 +126,11 @@ namespace GunshotWound2.Configs {
             HardRunOverVehMassReference = weaponsNode.Element(nameof(HardRunOverCar)).GetFloat("VehMassReference");
             CarCrashReferenceSpeed = weaponsNode.Element(nameof(CarCrash)).GetFloat("ReferenceSpeed");
 
+            const string hitsExponentName = "HitsExponent";
+            HardFallHitsExponent = weaponsNode.Element(nameof(HardFall)).GetFloat(hitsExponentName, defaultValue: 1f);
+            HardRunOverHitsExponent = weaponsNode.Element(nameof(HardRunOverCar)).GetFloat(hitsExponentName, defaultValue: 1f);
+            CarCrashHitsExponent = weaponsNode.Element(nameof(CarCrash)).GetFloat(hitsExponentName, defaultValue: 1f);
+
             WEAPON_FALL = GetWeaponHash(nameof(WEAPON_FALL));
             WEAPON_BLEEDING = GetWeaponHash(nameof(WEAPON_BLEEDING));
             WEAPON_EXHAUSTION = GetWeaponHash(nameof(WEAPON_EXHAUSTION));
@@ -142,6 +150,10 @@ namespace GunshotWound2.Configs {
             ValidateSpecialWeapon(LightRunOverCar, nameof(LightRunOverCar), logger);
             ValidateSpecialWeapon(HardRunOverCar, nameof(HardRunOverCar), logger);
             ValidateSpecialWeapon(CarCrash, nameof(CarCrash), logger);
+
+            HardFallHitsExponent = ValidateHitsExponent(HardFallHitsExponent, nameof(HardFall), logger);
+            HardRunOverHitsExponent = ValidateHitsExponent(HardRunOverHitsExponent, nameof(HardRunOverCar), logger);
+            CarCrashHitsExponent = ValidateHitsExponent(CarCrashHitsExponent, nameof(CarCrash), logger);
 
             Dictionary<string, WoundConfig.Wound> wounds = mainConfig.woundConfig.Wounds;
             foreach (Weapon weapon in Weapons) {
@@ -182,6 +194,15 @@ namespace GunshotWound2.Configs {
             }
 
             return default;
+        }
+
+        private static float ValidateHitsExponent(float exponent, string key, ILogger logger) {
+            if (exponent > 0f) {
+                return exponent;
+            }
+
+            logger.WriteWarning($"{key} HitsExponent must be positive, 1 will be used");
+            return 1f;
         }
 
         private static void ValidateSpecialWeapon(in Weapon weapon, string key, ILogger logger) {
