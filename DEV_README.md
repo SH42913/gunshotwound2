@@ -160,8 +160,10 @@ Re-pack only (needs a fresh `bin\…` output): `msbuild GunshotWound2\GunshotWou
       The entry point (`ProcessInputOnKeyUp` / `ProcessGamepadInput`) always processes `Menu` and processes `Gameplay`
       only while the mod is not paused.
       `Menu` layer holds `PauseKey`, `MenuKey` and `MenuGamepad`.
-    - Hotkeys are ignored while the player can't control the character. Gamepad hotkeys react only while the gamepad is
-      the active input device.
+  - `Gameplay` hotkeys are ignored while the player can't control the character. `Menu` hotkeys always work, so
+    `PauseKey` is available in cutscenes and scripted scenes; `MenuService` itself doesn't open the menu without
+    control (`SharedData.PlayerIsInitialized()`). Gamepad hotkeys react only while the gamepad is the active input
+    device.
     - Gamepad control checks go through `ShvdnCompat.IsDisabledControl*Pressed` (the `Game.IsControl*Pressed` API is
       obsolete in Nightly).
 

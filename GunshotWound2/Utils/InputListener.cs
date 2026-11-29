@@ -39,7 +39,7 @@ namespace GunshotWound2.Utils {
 
         public void ConsumeKeyUp(KeyEventArgs keyEventArgs, InputLayer layer) {
             List<Hotkey> layerHotkeys = hotkeys[(int)layer];
-            if (layerHotkeys.Count < 1 || !CanUseHotkeys()) {
+            if (layerHotkeys.Count < 1 || !CanUseHotkeys(layer)) {
                 return;
             }
 
@@ -51,7 +51,7 @@ namespace GunshotWound2.Utils {
         // Must be called once per frame for every processed layer
         public void UpdateGamepadInput(InputLayer layer) {
             List<GamepadHotkey> layerHotkeys = gamepadHotkeys[(int)layer];
-            if (layerHotkeys.Count < 1 || Game.LastInputMethod != InputMethod.GamePad || !CanUseHotkeys()) {
+            if (layerHotkeys.Count < 1 || Game.LastInputMethod != InputMethod.GamePad || !CanUseHotkeys(layer)) {
                 return;
             }
 
@@ -69,9 +69,8 @@ namespace GunshotWound2.Utils {
             return layers;
         }
 
-        // Hotkeys are ignored while the player can't control the character (cutscenes, scripted scenes, etc.)
-        private static bool CanUseHotkeys() {
-            return Game.Player.CanControlCharacter;
+        private static bool CanUseHotkeys(InputLayer layer) {
+            return layer != InputLayer.Gameplay || Game.Player.CanControlCharacter;
         }
 
         public readonly struct Scheme {
