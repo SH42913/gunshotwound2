@@ -15,7 +15,7 @@
     <!-- Head -->
     <!-- Non-lethal -->
     <Trauma Key="NasalFracture" LocKey="Traumas.Blunt.NasalFracture"
-            Damage="1" Pain="5" Bleed="0.05"/>
+            Damage="1" Pain="5" Bleed="0"/>
     <Trauma Key="Concussion" LocKey="Traumas.Blunt.Concussion"
             Damage="1" Pain="20"
             PainRateWhenMoving="0.5" PainRateWhenRunning="1.5"/>
@@ -23,7 +23,7 @@
             Damage="2" Pain="80"
             PainRateWhenMoving="1.0" PainRateWhenRunning="3.0"/>
     <Trauma Key="BrainHematoma" LocKey="Traumas.Blunt.BrainHematoma"
-            Damage="5" Pain="30" Bleed="0.1"/>
+            Damage="5" Pain="30" Bleed="0.05"/>
 
     <!-- Lethal -->
     <Trauma Key="SkullFracture" LocKey="Traumas.SkullFracture"
@@ -40,10 +40,10 @@
     <Trauma Key="GreatVesselBleed" LocKey="Traumas.Penet.GreatBleed"
             Damage="5" Pain="20" Bleed="2.0"/>
     <Trauma Key="NeckSpineFracture" LocKey="Traumas.NeckSpineFracture"
-            Damage="5" Pain="80" Bleed="0.05"
+            Damage="5" Pain="80" Bleed="0.02"
             Effect="Spine"/>
     <Trauma Key="SpineFracture" LocKey="Traumas.SpineFracture"
-            Damage="5" Pain="80" Bleed="0.05"
+            Damage="5" Pain="80" Bleed="0.02"
             Effect="Spine"/>
     <Trauma Key="TrachealInjury" LocKey="Traumas.TrachealInjury"
             Damage="2" Pain="30" Bleed="0.1"
@@ -58,6 +58,10 @@
             Damage="2" Pain="20" Bleed="0.1"/>
     <Trauma Key="HeartInjury" LocKey="Traumas.CardiacInjury"
             Damage="5" Pain="100" Bleed="2.0"
+            Effect="Heart"/>
+    <Trauma Key="CardiacContusion" LocKey="Traumas.Blunt.CardiacContusion"
+            Damage="3" Pain="40" Bleed="0.02"
+            PainRateWhenRunning="1.0"
             Effect="Heart"/>
     <Trauma Key="LungsInjury" LocKey="Traumas.PulmonaryInjury"
             Damage="2" Pain="30" Bleed="0.08"
@@ -103,7 +107,7 @@
 
     <!-- Legs -->
     <Trauma Key="ClosedFractureLeg" LocKey="Traumas.ClosedFracture"
-            Damage="5" Pain="50" Bleed="0.05"
+            Damage="5" Pain="50" Bleed="0.02"
             PainRateWhenMoving="1.0" PainRateWhenRunning="3.0"
             Effect="Legs"/>
 </Traumas>

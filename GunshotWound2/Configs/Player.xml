@@ -40,13 +40,13 @@
     <PainShockThreshold Value="100.0"/>
     <!-- 100.0 means when pain will more than 100 player will fall unconscious -->
 
-    <PainRecoverySpeed Value="1.5"/>
-    <!-- 1.5 means 1.5 pain points will be restored per 1 sec -->
+    <PainRecoverySpeed Value="1.0"/>
+    <!-- 1.0 means 1.0 pain points will be restored per 1 sec -->
 
     <BleedHealSpeed Value="0.1"/>
     <!-- How quickly bleeding will heal by itself -->
 
-    <SelfHealingRate Value="0.04"/>
+    <SelfHealingRate Value="0.015"/>
     <!-- How fast you will heal if you have no bleeding -->
 
     <HelmetCost Value="40"/>

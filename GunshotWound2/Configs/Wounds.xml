@@ -3,7 +3,7 @@
     <GlobalMultipliers DamageMult="1.2" BleedMult="2.0" PainMult="1.0"/>
     <!-- 0.5 for DamageMult means every wound will deal 50% of its damage to ped, same for other fields -->
 
-    <GlobalDeviations Damage="0.2" Bleed="0.2" Pain="0.2"/>
+    <GlobalDeviations Damage="0.3" Bleed="0.4" Pain="0.4"/>
     <!-- 0.2 for Damage means +-20% to damage value of every new wound -->
 
     <Takedown RagdollDurationMs="2000" DamageMult="1.0" BleedMult="1.0" PainMult="1.5"/>
@@ -13,11 +13,11 @@
     <UseCustomUnconsciousBehaviour Value="TRUE"/>
     <!-- If TRUE - you will see various ped behaviour when they're unconscious, otherwise will be used common ragdoll -->
 
-    <DelayedPainPercent Value="0.5"/>
-    <!-- 0.5 means 50% of wound pain will be applied with delay(because of adrenaline) -->
+    <DelayedPainPercent Value="0.65"/>
+    <!-- 0.65 means 65% of wound pain will be applied with delay(because of adrenaline) -->
 
-    <DelayedPainSpeed Value="4"/>
-    <!-- 4 means 4 point of delayed pain will be applied back per one second -->
+    <DelayedPainSpeed Value="1.5"/>
+    <!-- 1.5 means 1.5 point of delayed pain will be applied back per one second -->
 
     <PainfulWoundPercent Value="0.4"/>
     <!-- Any wound with value more than PainfulWoundPercent * MaxPain will add painful-wound effects -->
@@ -79,7 +79,7 @@
                Damage="2" Pain="30" Bleed="0.02"/>
         <Wound Key="PerforatingGsw" LocKey="Wounds.Gsw.Perforating"
                CanCauseTrauma="TRUE"
-               Damage="2" Pain="20" Bleed="0.01"/>
+               Damage="2" Pain="20" Bleed="0.02"/>
         <Wound Key="LaceratingGsw" LocKey="Wounds.Gsw.Lacerating"
                CanCauseTrauma="TRUE"
                Damage="4" Pain="50" Bleed="0.05"/>

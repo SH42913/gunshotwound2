@@ -4,7 +4,7 @@
     <!-- It is allowed delay in ms between DamageRecord game time and hit detection time.
     Large values may cause incorrect weapon detection, while small values may cause falling damage instead of weapon. -->
 
-    <SpecialStunDamage Enabled="TRUE" StunPainPercent="1.15"/>
+    <SpecialStunDamage Enabled="TRUE" StunPainPercent="1.05"/>
     <!-- Any stun damage(eg StunGun/911657153) will drop target to unconscious state.
     If you're using LSPDFR, you may want to set Enabled to FALSE and use default stun logic -->
 
@@ -40,6 +40,15 @@
         <Animals Hashes="ANIMAL;SMALL_DOG;ANIMAL_RETRIEVER;COUGAR;COYOTE;CAT;HEN;RABBIT;PIG;BOAR;COW;DEER;"/>
         <Misc Hashes="EXHAUSTION;BLEEDING;DROWNING;DROWNING_IN_VEHICLE;966099553;BIRD_CRAP;"/>
     </IgnoreSet>
+
+    <!-- KNOWN CALIBER DISCREPANCIES (deliberate choices, listed for whoever wants to tune them):
+         - PISTOL50 (Desert Eagle) is in Firearm357Mag_FMJ, not .50 AE: its magazine holds 9 rounds, like the .357 Magnum
+           Desert Eagle (the .50 AE one holds 7). You can switch the round type yourself: move PISTOL50 to Firearm50AE_FMJ
+           or Firearm50AE_JHP.
+         - MG is in Firearm762x39_FMJ: it looks more like a DS Arms RPD (7.62x39) than a PKM (7.62x54R).
+           You can switch the round type yourself: move MG to Firearm762x54R_FMJ.
+         - All Mk II weapons are in AP groups. GSW can't tell special ammo apart: it's a magazine mod, the weapon hash is the same.
+         - 2 3/4" 00 Buck holds 9 pellets and 000 Buck holds 8 (configured as 8 and 6). -->
 
     <!-- Here you can determine weapons with its name or hash for every weapon types -->
     <Weapons>
@@ -235,7 +244,7 @@
         <Firearm545x39_FMJ ShortDesc="5.45x39 FMJ"
                            DamageMult="1.2" BleedMult="1.8" PainMult="1.1" ChanceToCauseTrauma="0.75"
                            SafeArmorLevel="TypeIII" ArmorDamage="5" HelmetSafeChance="0.2">
-            <Rifles Hashes="COMPACTRIFLE;"/>
+            <Rifles Hashes=""/>
             <TakedownWound Key="HeavyBruise"/>
             <TangentialWound Key="TangentialGsw"/>
             <Wounds>
@@ -261,7 +270,7 @@
         <Firearm762x39_FMJ ShortDesc="7.62x39 FMJ"
                            DamageMult="1.4" BleedMult="1.6" PainMult="1.4" ChanceToCauseTrauma="0.8"
                            SafeArmorLevel="TypeIII" ArmorDamage="6" HelmetSafeChance="0.05">
-            <Rifles Hashes="ASSAULTRIFLE;ASSAULTRIFLE_MK2;MARKSMANRIFLE;"/>
+            <Rifles Hashes="ASSAULTRIFLE;ASSAULTRIFLE_MK2;COMPACTRIFLE;"/>
             <MGs Hashes="MG;"/>
             <TakedownWound Key="HeavyBruise"/>
             <TangentialWound Key="TangentialGsw"/>
@@ -288,7 +297,7 @@
         <Firearm762x51_FMJ ShortDesc="7.62x51 NATO"
                            DamageMult="1.7" BleedMult="2.0" PainMult="1.7" ChanceToCauseTrauma="0.95"
                            SafeArmorLevel="TypeIII" ArmorDamage="8" HelmetSafeChance="0.01">
-            <Rifles Hashes="BATTLERIFLE;MARKSMANRIFLE_MK2;SNIPERRIFLE;PRECISIONRIFLE;HEAVYRIFLE;"/>
+            <Rifles Hashes="BATTLERIFLE;MARKSMANRIFLE;MARKSMANRIFLE_MK2;SNIPERRIFLE;PRECISIONRIFLE;HEAVYRIFLE;"/>
             <MGs Hashes="COMBATMG_MK2;MINIGUN;ARENA_MACHINE_GUN;AIR_DEFENCE_GUN;"/>
             <TakedownWound Key="HeavyBruise"/>
             <TangentialWound Key="TangentialGsw"/>
@@ -299,6 +308,21 @@
                 <Wound Key="PenetratingGsw" Weight="10"/>
             </Wounds>
         </Firearm762x51_FMJ>
+
+        <Firearm762x54R_FMJ ShortDesc="7.62x54R FMJ"
+                            DamageMult="1.8" BleedMult="2.0" PainMult="1.8" ChanceToCauseTrauma="0.95"
+                            SafeArmorLevel="TypeIII" ArmorDamage="8" HelmetSafeChance="0.01">
+            <Rifles Hashes=""/>
+            <MGs Hashes=""/>
+            <TakedownWound Key="HeavyBruise"/>
+            <TangentialWound Key="TangentialGsw"/>
+            <Wounds>
+                <Wound Key="PerforatingGsw" Weight="45"/>
+                <Wound Key="LaceratingGsw" Weight="25"/>
+                <Wound Key="AvulsiveGsw" Weight="20"/>
+                <Wound Key="PenetratingGsw" Weight="10"/>
+            </Wounds>
+        </Firearm762x54R_FMJ>
 
         <Firearm40SW_FMJ ShortDesc=".40 S&amp;W FMJ"
                          DamageMult="1.1" BleedMult="1.3" PainMult="1.2" ChanceToCauseTrauma="0.5"
@@ -545,7 +569,7 @@
         <!-- Cutting. Ballistic vests are not rated against edged weapons: the vest helps only partially,
              a higher armor value (hard plates, thicker layers) helps more reliably. -->
         <!-- Barbed wire: no SafeArmorLevel, armor fully blocks it -->
-        <EnvironmentCut DamageMult="0.2" BleedMult="3.0" PainMult="2.0" ChanceToCauseTrauma="0.0"
+        <EnvironmentCut DamageMult="0.2" BleedMult="0.4" PainMult="2.0" ChanceToCauseTrauma="0.0"
                         HelmetSafeChance="1.0">
             <Hashes Hashes="BARBED_WIRE;"/>
             <TakedownWound Key="IncisedCut"/>
@@ -554,7 +578,7 @@
                 <Wound Key="SlashCut" Weight="20"/>
             </Wounds>
         </EnvironmentCut>
-        <LightCut DamageMult="0.8" BleedMult="2.5" PainMult="1.0" ChanceToCauseTrauma="0.2"
+        <LightCut DamageMult="0.8" BleedMult="1.0" PainMult="1.0" ChanceToCauseTrauma="0.2"
                   SafeArmorLevel="TypeII" ArmorDamage="1" HelmetSafeChance="0.95">
             <Hashes Hashes="SWITCHBLADE;BOTTLE;"/>
             <TakedownWound Key="SlashCut"/>
@@ -565,7 +589,7 @@
                 <Wound Key="StabCut" Weight="10"/>
             </Wounds>
         </LightCut>
-        <CombatCut DamageMult="1.0" BleedMult="3.0" PainMult="0.8" ChanceToCauseTrauma="0.5"
+        <CombatCut DamageMult="1.0" BleedMult="1.1" PainMult="0.8" ChanceToCauseTrauma="0.5"
                    SafeArmorLevel="TypeIV" ArmorDamage="2" HelmetSafeChance="0.9">
             <Hashes Hashes="KNIFE;DAGGER;"/>
             <TakedownWound Key="StabCut"/>
@@ -575,7 +599,7 @@
                 <Wound Key="SlashCut" Weight="20"/>
             </Wounds>
         </CombatCut>
-        <HeavyCut DamageMult="1.2" BleedMult="3.0" PainMult="1.0" ChanceToCauseTrauma="0.65"
+        <HeavyCut DamageMult="1.2" BleedMult="1.5" PainMult="1.0" ChanceToCauseTrauma="0.65"
                   SafeArmorLevel="Special" ArmorDamage="4" HelmetSafeChance="0.7">
             <Hashes Hashes="MACHETE;"/>
             <TakedownWound Key="ChopCut"/>
@@ -585,7 +609,7 @@
                 <Wound Key="LacerationCut" Weight="20"/>
             </Wounds>
         </HeavyCut>
-        <Chopping DamageMult="1.6" BleedMult="2.5" PainMult="1.25" ChanceToCauseTrauma="0.85"
+        <Chopping DamageMult="1.6" BleedMult="1.5" PainMult="1.25" ChanceToCauseTrauma="0.85"
                   SafeArmorLevel="Special" ArmorDamage="8" HelmetSafeChance="0.5">
             <Hashes Hashes="BATTLEAXE;HATCHET;STONE_HATCHET;"/>
             <TakedownWound Key="ChopCut"/>
@@ -599,11 +623,12 @@
         <!-- Blunt -->
         <LightBlunt DamageMult="1.0" BleedMult="1.0" PainMult="1.0" ChanceToCauseTrauma="0.1" HelmetSafeChance="1.0">
             <Hashes Hashes="UNARMED;SNOWBALL;SNOWLAUNCHER;BALL;"/>
-            <TakedownWound Key="MediumBruise"/>
+            <TakedownWound Key="HeavyBruise"/>
             <Wounds>
                 <Wound Key="LightBruise" Weight="40"/>
                 <Wound Key="MediumBruise" Weight="40"/>
                 <Wound Key="BluntAbrasion" Weight="15"/>
+                <Wound Key="HeavyBruise" Weight="5"/>
             </Wounds>
         </LightBlunt>
         <FistLoad DamageMult="1.1" BleedMult="1.5" PainMult="1.3" ChanceToCauseTrauma="0.3" ArmorDamage="1"
@@ -619,7 +644,7 @@
         </FistLoad>
         <PoliceBlunt DamageMult="1.0" BleedMult="1.0" PainMult="1.4" ChanceToCauseTrauma="0.25" ArmorDamage="1"
                      HelmetSafeChance="0.95">
-            <Hashes Hashes="NIGHTSTICK;FLASHLIGHT;CANDYCANE;POOLCUE;HIT_BY_WATER_CANNON;KNUCKLE;"/>
+            <Hashes Hashes="NIGHTSTICK;FLASHLIGHT;CANDYCANE;POOLCUE;HIT_BY_WATER_CANNON;"/>
             <TakedownWound Key="HeavyBruise"/>
             <Wounds>
                 <Wound Key="MediumBruise" Weight="30"/>

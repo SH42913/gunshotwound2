@@ -33,7 +33,6 @@ namespace GunshotWound2.Configs {
         public int MinShootRate;
         public int MaxShootRate;
 
-        public bool ShowEnemyCriticalMessages;
         public int MinStartHealth;
         public int MaxStartHealth;
         public float MaximalBleedStopSpeed;
@@ -55,7 +54,6 @@ namespace GunshotWound2.Configs {
 
             UseVanillaHealthSystem = root.Element(nameof(UseVanillaHealthSystem)).GetBool();
             HeadshotBehaviour = root.Element(nameof(HeadshotBehaviour)).GetEnum(defaultValue: HeadshotBehaviour.SecondHitDeath);
-            ShowEnemyCriticalMessages = root.Element("CriticalMessages").GetBool();
             ShowFullHealthInfo = root.Element(nameof(ShowFullHealthInfo)).GetBool();
             DontActivateRagdollFromBulletImpact = root.Element(nameof(DontActivateRagdollFromBulletImpact)).GetBool();
             RealisticSpineDamage = root.Element(nameof(RealisticSpineDamage)).GetBool();
@@ -121,7 +119,6 @@ namespace GunshotWound2.Configs {
 
         public override string ToString() {
             return $"{nameof(PedsConfig)}:\n"
-                   + $"{nameof(ShowEnemyCriticalMessages)}: {ShowEnemyCriticalMessages.ToString()}\n"
                    + $"BleedStop: {MaximalBleedStopSpeed.ToString(CultureInfo.InvariantCulture)}\n"
                    + $"StartHealth: {MinStartHealth.ToString()} - {MaxStartHealth.ToString()}\n"
                    + $"MaximalPain: {MinPainShockThreshold.ToString(CultureInfo.InvariantCulture)}-{MaxPainShockThreshold.ToString(CultureInfo.InvariantCulture)}\n"

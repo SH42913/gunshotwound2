@@ -159,9 +159,10 @@ Traumas.Blunt.NasalFracture,Nasal fracture,Перелом костей носа,
 Traumas.Blunt.BlackoutChance,Possible blackout,Возможная потеря сознания,Mögliche Bewusstlosigkeit,,Prawdopodobna utrata świadomości,,Possível perda de consciência,Posible perdida de la conciencia,Möjlig blackout,意識喪失の可能性,可能失去意識,可能失去意识,,Tajunnan menettäminen mahdollista
 Traumas.Blunt.Concussion,Concussion,Сотрясение мозга,Gehirnerschütterung,,Wstrząs mózgu,,Concussão,Conmoción cerebral,Hjärnskakning,脳震盪,腦震盪,脑震荡,,Aivotärähdys
 Traumas.Blunt.BrainHematoma,Intracranial hematoma,Внутричерепная гематома,Hirnblutung,,Krwiak wewnątrzczaszkowy,,Hematoma intracranial,Hematoma intracraneal,Intrakraniellt hematom,頭蓋内血腫,顱內血腫,颅内血肿,,Kallonsisäinen hemotoraksi
-Traumas.Blunt.Hemothorax,Hemothorax,Гемоторакс,Intracranial hematoma,,Krwiak opłucnej,,Hemotórax,Hemotórax (traumatismos torácicos),Hemothorax,血胸,血胸,血胸,,Hemotoraksi
+Traumas.Blunt.Hemothorax,Hemothorax,Гемоторакс,Hämatothorax,,Krwiak opłucnej,,Hemotórax,Hemotórax (traumatismos torácicos),Hemothorax,血胸,血胸,血胸,,Hemotoraksi
 Traumas.Blunt.Hemoperitoneum,Hemoperitoneum,Гемоперитонеум,Hemoperitoneum,,Krwiak otrzewnej,,Hemoperitôneo,Hemoperitoneo (rupturas de órganos),Hemoperitoneum,腹腔内出血,腹腔積血,腹腔积血,,Hemoperitoneumi
 Traumas.Blunt.DislocShoulder,Dislocated shoulder,Вывих плеча,Ausgekugelte Schulter,,Zwichnięcie barku,,Ombro deslocado,Hombro dislocado ,Urledd axel,肩関節脱臼,肩關節脱位,肩关节脱位,,Olkapää sijoiltaan
+Traumas.Blunt.CardiacContusion,Cardiac contusion,Ушиб сердца,,,,,,,,,,,,
 ,,,,,,,,,,,,,,
 Traumas.Penet.ArterialBleed,Arterial bleed,Повреждение артерии,Arterielle Blutung,,Krwotok tętniczy,,Sangramento arterial,Hemorragia arterial,Arteriell blödning,動脈出血,動脈出血,动脉出血,,Valtimovuoto
 Traumas.Penet.GreatBleed,Great vessel injury,Повреждение магистральных сосудов,Sehr starke Blutung,,Uszkodzenie dużego naczynia krwionośnego,,Ferimento em vaso sanguíneo grande,Lesión grave de un vaso sanguíneo,Stor fartygsskada,大血管損傷,大血管損傷,大血管损伤,,Suuri verensuonten vamma
