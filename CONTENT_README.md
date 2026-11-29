@@ -310,9 +310,11 @@ Avoid renaming `Key` values unless you update every reference in `BodyParts.xml`
   - `ModelName`: GTA model name used to identify medkits.
 - `DontSpendMedicalItemsInEmergencyVehicles`:
   - When `TRUE`, using bandages/painkillers inside emergency vehicles does not consume them (convenient for LSPDFR).
-- `<Painkillers Rate="" Duration=""/>`:
+- `<Painkillers Rate="" Duration="" PainMult=""/>`:
   - `Rate`: Pain points removed per second.
   - `Duration`: How long the effect lasts (seconds).
+  - `PainMult`: Multiplier for new pain while the effect lasts (`0`–`1`, default `0.5`). Painkillers soften pain, but
+    don't prevent pain shock. Stun pain is not affected.
 - `<DefaultLoadout>`:
   - Items all characters receive when they gain an inventory (`Bandages`, `Painkillers`, etc.).
 - `<MedkitLoadout>`:

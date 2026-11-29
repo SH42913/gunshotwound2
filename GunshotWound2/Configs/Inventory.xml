@@ -6,9 +6,11 @@
     <DontSpendMedicalItemsInEmergencyVehicles Value="FALSE"/>
     <!-- If you're playing LSPDFR, set this Value to TRUE to let yourself bandage without consuming item -->
 
-    <Painkillers Rate="1.0" Duration="30"/>
-    <!-- Rate 1.0 means 1 point of pain will be removed per second.
-    Duration 30 means painkiller effect will work for 30 seconds. -->
+    <Painkillers Rate="0.5" Duration="90" PainMult="0.5"/>
+    <!-- Rate 0.5 means 0.5 point of pain will be removed per second.
+    Duration 90 means painkiller effect will work for 90 seconds.
+    PainMult 0.5 means new pain is halved while the effect works. Painkillers don't prevent pain shock:
+    a heavy enough wound can still knock you out. Stun pain is not reduced. -->
 
     <!-- GSW will give these items to every new character with inventory -->
     <DefaultLoadout>

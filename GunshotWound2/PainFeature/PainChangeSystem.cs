@@ -48,13 +48,12 @@ namespace GunshotWound2.PainFeature {
                 ref PainkillersEffect painkillersEffect = ref painkillersStash.Get(entity, out bool painkillersActive);
                 if (pain.diff > 0f) {
                     bool skipDelay = pain.dontDelayDiff;
-                    if (!skipDelay) {
-                        DelayPain(ref pain);
+                    if (painkillersActive && !skipDelay) {
+                        pain.diff *= sharedData.mainConfig.inventoryConfig.PainkillersPainMult;
                     }
 
-                    if (painkillersActive) {
-                        float painToMax = 0.99f * (pain.max - pain.amount);
-                        pain.diff = Math.Min(pain.diff, painToMax);
+                    if (!skipDelay) {
+                        DelayPain(ref pain);
                     }
 
                     ApplyPain(entity, ref convertedPed, ref pain);
@@ -165,7 +164,10 @@ namespace GunshotWound2.PainFeature {
                                              ref Pain pain,
                                              ref PainkillersEffect painkillersEffect,
                                              float deltaTime) {
-            pain.amount = Math.Min(pain.amount, pain.max);
+            if (!painkillersEffect.initialClampDone) {
+                pain.amount = Math.Min(pain.amount, pain.max);
+                painkillersEffect.initialClampDone = true;
+            }
 
             painkillersEffect.remainingTime -= deltaTime;
             if (painkillersEffect.remainingTime <= 0f) {

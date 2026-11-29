@@ -7,5 +7,6 @@ namespace GunshotWound2.PainFeature {
         public float rate;
         public float remainingTime;
         public bool effectIsActive;
+        public bool initialClampDone;
     }
 }

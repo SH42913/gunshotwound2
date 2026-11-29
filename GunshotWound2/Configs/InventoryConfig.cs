@@ -6,6 +6,8 @@ namespace GunshotWound2.Configs {
     using Utils;
 
     public sealed class InventoryConfig : MainConfig.IConfig {
+        private const float DEFAULT_PAINKILLERS_PAIN_MULT = 0.5f;
+
         public readonly struct Loadout {
             public readonly (string Key, int Count)[] items;
 
@@ -21,6 +23,7 @@ namespace GunshotWound2.Configs {
 
         public float PainkillersRate;
         public float PainkillersDuration;
+        public float PainkillersPainMult;
 
         public Loadout DefaultLoadout;
         public Loadout MedkitLoadout;
@@ -43,9 +46,15 @@ namespace GunshotWound2.Configs {
             XElement painkillersNode = root.Element("Painkillers");
             PainkillersRate = painkillersNode.GetFloat("Rate");
             PainkillersDuration = painkillersNode.GetFloat("Duration");
+            PainkillersPainMult = painkillersNode.GetFloat("PainMult", defaultValue: DEFAULT_PAINKILLERS_PAIN_MULT);
         }
 
-        public void Validate(MainConfig mainConfig, ILogger logger) { }
+        public void Validate(MainConfig mainConfig, ILogger logger) {
+            if (PainkillersPainMult < 0f || PainkillersPainMult > 1f) {
+                logger.WriteWarning($"Painkillers PainMult must be between 0 and 1, {DEFAULT_PAINKILLERS_PAIN_MULT} will be used");
+                PainkillersPainMult = DEFAULT_PAINKILLERS_PAIN_MULT;
+            }
+        }
 
         private static Loadout GetLoadout(XElement root, string loadoutName) {
             XElement node = root.Element(loadoutName)!;
