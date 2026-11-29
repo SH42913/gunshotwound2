@@ -1,6 +1,5 @@
 namespace GunshotWound2.PedsFeature {
     using System;
-    using System.Collections.Generic;
     using System.Diagnostics;
     using Compat;
     using Configs;
@@ -13,18 +12,18 @@ namespace GunshotWound2.PedsFeature {
         private const double MAX_TIME_TO_FIND_IN_MS = 1d;
 
         private readonly SharedData sharedData;
-        private readonly DistanceToPlayerComparer pedComparer;
         private readonly Stopwatch stopwatch;
 
         private Ped[] npcToProcess;
-        private int lastCheckedPedIndex;
+        private int nextPedIndex;
+
+        private float[] distancesToPlayer = [];
 
         public EcsWorld World { get; set; }
 
         public NpcDetectSystem(SharedData sharedData) {
             this.sharedData = sharedData;
 
-            pedComparer = new DistanceToPlayerComparer();
             stopwatch = Stopwatch.StartNew();
         }
 
@@ -41,24 +40,22 @@ namespace GunshotWound2.PedsFeature {
             WorldService worldService = sharedData.worldService;
             bool refreshPeds = worldService.forceRefreshRequest
                                || npcToProcess == null
-                               || lastCheckedPedIndex + 1 >= npcToProcess.Length - 1;
+                               || nextPedIndex >= npcToProcess.Length;
 
             if (refreshPeds) {
                 npcToProcess = GTA.World.GetAllPeds();
-                pedComparer.playerPosition = playerPed.Position;
-                Array.Sort(npcToProcess, pedComparer);
+                SortByDistance(npcToProcess, playerPed.Position);
 
-                lastCheckedPedIndex = 0;
+                nextPedIndex = 0;
                 worldService.forceRefreshRequest = false;
             }
 
-            for (int index = lastCheckedPedIndex; index < npcToProcess.Length; index++) {
+            while (nextPedIndex < npcToProcess.Length) {
                 if (stopwatch.Elapsed.TotalMilliseconds > MAX_TIME_TO_FIND_IN_MS) {
                     break;
                 }
 
-                lastCheckedPedIndex = index;
-                Ped pedToCheck = npcToProcess[index];
+                Ped pedToCheck = npcToProcess[nextPedIndex++];
                 if (pedToCheck == playerPed) {
                     continue;
                 }
@@ -69,6 +66,18 @@ namespace GunshotWound2.PedsFeature {
             }
 
             stopwatch.Stop();
+        }
+
+        private void SortByDistance(Ped[] peds, Vector3 playerPosition) {
+            if (distancesToPlayer.Length < peds.Length) {
+                distancesToPlayer = new float[peds.Length];
+            }
+
+            for (var i = 0; i < peds.Length; i++) {
+                distancesToPlayer[i] = ShvdnCompat.VectorDistance(peds[i].Position, playerPosition);
+            }
+
+            Array.Sort(distancesToPlayer, peds, 0, peds.Length);
         }
 
         private bool IsReadyToConvert(Ped ped) {
@@ -95,7 +104,7 @@ namespace GunshotWound2.PedsFeature {
                 case Relationship.Hate:        return HasFlag(targets, GswTargets.HATE);
                 case Relationship.Pedestrians: return HasFlag(targets, GswTargets.PEDESTRIAN);
                 case Relationship.Dead:        return false;
-                default:                       throw new ArgumentOutOfRangeException();
+                default:                       return false;
             }
         }
 
@@ -103,16 +112,6 @@ namespace GunshotWound2.PedsFeature {
             var targetInt = (int)value;
             var flagInt = (int)flag;
             return (targetInt & flagInt) == flagInt;
-        }
-
-        private sealed class DistanceToPlayerComparer : IComparer<Ped> {
-            public Vector3 playerPosition;
-
-            public int Compare(Ped x, Ped y) {
-                float xDist = ShvdnCompat.VectorDistance(x!.Position, playerPosition);
-                float yDist = ShvdnCompat.VectorDistance(y!.Position, playerPosition);
-                return xDist.CompareTo(yDist);
-            }
         }
     }
 }

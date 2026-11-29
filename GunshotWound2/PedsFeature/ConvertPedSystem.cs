@@ -33,6 +33,10 @@ namespace GunshotWound2.PedsFeature {
                     continue;
                 }
 
+                if (worldService.IsConverted(pedToConvert) || pedToConvert.IsDead) {
+                    continue;
+                }
+
                 EcsEntity newEntity = World.CreateEntity();
 
                 ref ConvertedPed convertedPed = ref newEntity.AddComponent<ConvertedPed>();

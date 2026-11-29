@@ -20,7 +20,7 @@ namespace GunshotWound2.Services {
         }
 
         public void AddConverted(Ped ped, EcsEntity entity) {
-            convertedPeds.Add(ped, entity);
+            convertedPeds[ped] = entity;
         }
 
         public void RemoveConverted(Ped ped) {
