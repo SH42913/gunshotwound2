@@ -95,6 +95,10 @@ namespace GunshotWound2.WoundFeature {
                 ProcessOneHit(entity, hitData, ref convertedPed);
                 hitData.bodyPart = random.Next(bodyParts);
                 hitData.damagedBone = null;
+                hitData.fullHitData = false;
+                hitData.hitPos = default;
+                hitData.hitNorm = default;
+                hitData.shotDir = default;
             }
         }
 
