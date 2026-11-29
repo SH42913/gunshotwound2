@@ -28,6 +28,17 @@ namespace GunshotWound2.HitDetection {
             ResetModifiers();
         }
 
+        public static float GetAggressorDamageMultiplier(MainConfig mainConfig, bool aggressorIsPlayer) {
+            bool pedsDisabled = mainConfig.pedsConfig.UseVanillaHealthSystem;
+            bool playerDisabled = mainConfig.playerConfig.UseVanillaHealthSystem;
+            if (pedsDisabled && playerDisabled) {
+                return 1f;
+            }
+
+            bool hasBackModifier = aggressorIsPlayer ? pedsDisabled : playerDisabled;
+            return hasBackModifier ? 1f / MainConfig.DAMAGE_MODIFIER : 1f;
+        }
+
         private void UpdateDamageModifiers(float modifier) {
             bool pedsDisabled = sharedData.mainConfig.pedsConfig.UseVanillaHealthSystem;
             bool playerDisabled = sharedData.mainConfig.playerConfig.UseVanillaHealthSystem;
