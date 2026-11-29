@@ -154,7 +154,7 @@ namespace GunshotWound2.WoundFeature {
 
             string woundName = sharedData.localeConfig.GetTranslation(wound.LocKey);
             ref Health health = ref targetEntity.GetComponent<Health>();
-            if (IsDeadlyWound(hitData, convertedPed.isPlayer)) {
+            if (IsDeadlyWound(hitData, wound, convertedPed.isPlayer)) {
 #if DEBUG
                 sharedData.logger.WriteInfo("It's deadly wound");
 #endif
@@ -253,8 +253,8 @@ namespace GunshotWound2.WoundFeature {
             return random.IsTrueWithProbability(totalChance);
         }
 
-        private bool IsDeadlyWound(in PedHitData hitData, bool isPlayer) {
-            if (!hitData.bodyPart.IsHead()) {
+        private bool IsDeadlyWound(in PedHitData hitData, in WoundConfig.Wound wound, bool isPlayer) {
+            if (wound.IsBlunt || !hitData.bodyPart.IsHead()) {
                 return false;
             }
 
