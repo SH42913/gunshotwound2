@@ -132,9 +132,9 @@ namespace GunshotWound2.PainFeature {
 #endif
             }
 
-            PlayPainEffects(entity, ref convertedPed, ref pain);
-
             bool wasTooMuch = pain.TooMuchPain();
+            PlayPainEffects(entity, ref convertedPed, ref pain, wasTooMuch);
+
             float diff = pain.diff;
             pain.amount += diff;
             pain.diff = 0f;
@@ -186,7 +186,7 @@ namespace GunshotWound2.PainFeature {
             pain.amount = Math.Max(pain.amount, 0f);
         }
 
-        private void PlayPainEffects(EcsEntity entity, ref ConvertedPed convertedPed, ref Pain pain) {
+        private void PlayPainEffects(EcsEntity entity, ref ConvertedPed convertedPed, ref Pain pain, bool isTooMuchPain) {
             if (convertedPed.hasSpineDamage) {
                 return;
             }
@@ -201,7 +201,7 @@ namespace GunshotWound2.PainFeature {
 
             WoundConfig woundConfig = sharedData.mainConfig.woundConfig;
             float painfulThreshold = woundConfig.PainfulWoundPercent * pain.max;
-            if (pain.diff >= painfulThreshold) {
+            if (!isTooMuchPain && pain.diff >= painfulThreshold) {
 #if DEBUG
                 sharedData.logger.WriteInfo($"Painful wound {pain.diff.ToString("F")} at {convertedPed.name}");
 #endif
