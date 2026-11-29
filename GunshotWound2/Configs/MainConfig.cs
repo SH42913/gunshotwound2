@@ -121,7 +121,7 @@ namespace GunshotWound2.Configs {
             return $"{woundConfig}\n" + $"{pedsConfig}\n" + $"{playerConfig}";
         }
 
-        public (bool success, string reason, string trace) TryToLoad(string scriptPath) {
+        public (bool success, string reason, string trace) TryToLoad(string scriptPath, ILogger logger) {
             string section = null;
             try {
                 foreach (IConfig config in configs) {
@@ -136,7 +136,7 @@ namespace GunshotWound2.Configs {
                 section = nameof(FillNotifications);
                 doc = LoadDocument(scriptPath, NOTIFICATIONS_SECTION_NAME);
                 FillNotifications(doc);
-                UpdateLanguageFromGame(scriptPath, doc);
+                UpdateLanguageFromGame(scriptPath, doc, logger);
             } catch (Exception e) {
                 return (false, $"Failed loading of {section}:\n{e.Message}", e.StackTrace);
             }
@@ -144,7 +144,7 @@ namespace GunshotWound2.Configs {
             return (true, null, null);
         }
 
-        private void UpdateLanguageFromGame(string scriptPath, XDocument doc) {
+        private void UpdateLanguageFromGame(string scriptPath, XDocument doc, ILogger logger) {
             XElement root = doc.Element(NOTIFICATIONS_ROOT_NAME);
             if (root == null) {
                 return;
@@ -172,7 +172,7 @@ namespace GunshotWound2.Configs {
 
             (bool success, string reason) = TrySaveSetting(scriptPath, NOTIFICATIONS_SECTION_NAME, LANGUAGE_NODE_NAME, Language);
             if (!success) {
-                throw new Exception(reason);
+                logger.WriteWarning($"Can't save game language {Language} to {NOTIFICATIONS_SECTION_NAME}: {reason}");
             }
         }
 
