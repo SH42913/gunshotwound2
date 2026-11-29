@@ -235,7 +235,6 @@
     <Compile Include="PedsFeature\ConvertedPed.cs" />
     <Compile Include="PedsFeature\RemoveConvertedPedSystem.cs" />
     <Compile Include="PlayerFeature\PlayerDetectSystem.cs" />
-    <Compile Include="Utils\LocalizationManager.cs" />
     <Compile Include="Utils\RandomExtensions.cs" />
     <Compile Include="PedsFeature\PedsFeature.cs" />
   </ItemGroup>
