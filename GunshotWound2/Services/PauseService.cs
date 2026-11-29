@@ -5,12 +5,12 @@ namespace GunshotWound2.Services {
     public sealed class PauseService {
         public delegate void PauseStateChangedDelegate(bool isPaused);
 
-        private static int PAUSE_POST;
-
         private readonly Notifier notifier;
         private readonly LocaleConfig localeConfig;
         private readonly ILogger logger;
         private bool isPaused;
+
+        private int pausePost;
 
         public bool State => isPaused;
 
@@ -30,9 +30,9 @@ namespace GunshotWound2.Services {
             logger.WriteInfo($"Pause state changed to {isPaused}");
 #endif
 
-            PAUSE_POST = isPaused
-                    ? notifier.ReplaceOne(localeConfig.GswIsPaused, blinking: true, PAUSE_POST, Notifier.Color.YELLOW)
-                    : notifier.ReplaceOne(localeConfig.GswIsWorking, blinking: true, PAUSE_POST, Notifier.Color.GREEN);
+            pausePost = isPaused
+                    ? notifier.ReplaceOne(localeConfig.GswIsPaused, blinking: true, pausePost, Notifier.Color.YELLOW)
+                    : notifier.ReplaceOne(localeConfig.GswIsWorking, blinking: true, pausePost, Notifier.Color.GREEN);
         }
     }
 }

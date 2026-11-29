@@ -7,13 +7,13 @@ namespace GunshotWound2.InventoryFeature {
     using Utils;
 
     public sealed class InventoryUseSystem : ISystem {
-        private static int ERROR_POST;
-        private static int SUCCESS_POST;
-
         private readonly SharedData sharedData;
         private Filter usages;
         private Request<UseItemRequest> useItemRequest;
         private AspectFactory<PedWithInventory> pedWithInventoryAspect;
+
+        private int errorPost;
+        private int successPost;
 
         public EcsWorld World { get; set; }
 
@@ -248,8 +248,8 @@ namespace GunshotWound2.InventoryFeature {
                 return;
             }
 
-            sharedData.notifier.HideOne(SUCCESS_POST);
-            ERROR_POST = sharedData.notifier.ReplaceOne(message, blinking: true, ERROR_POST, Notifier.Color.RED);
+            sharedData.notifier.HideOne(successPost);
+            errorPost = sharedData.notifier.ReplaceOne(message, blinking: true, errorPost, Notifier.Color.RED);
         }
 
         private void ShowSuccess(string message, bool blinking) {
@@ -257,7 +257,7 @@ namespace GunshotWound2.InventoryFeature {
                 return;
             }
 
-            SUCCESS_POST = sharedData.notifier.ReplaceOne(message, blinking, SUCCESS_POST, Notifier.Color.GREEN);
+            successPost = sharedData.notifier.ReplaceOne(message, blinking, successPost, Notifier.Color.GREEN);
         }
     }
 }
