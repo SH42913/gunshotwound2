@@ -69,20 +69,16 @@ namespace GunshotWound2.PlayerFeature {
                 return;
             }
 
-            if (!entity.GetComponent<Inventory>().Consume(PainkillersItem.template)) {
-                return;
-            }
-
-            entity.SetComponent(new PainkillersEffect {
-                rate = sharedData.mainConfig.inventoryConfig.PainkillersRate,
-                remainingTime = sharedData.mainConfig.inventoryConfig.PainkillersDuration,
+            remainingClicks = -1;
+            sharedData.notifier.HideOne(messageHandle);
+            World.GetRequest<UseItemRequest>().Publish(new UseItemRequest {
+                owner = entity,
+                item = PainkillersItem.template,
+                instant = true,
             });
 #if DEBUG
-            sharedData.logger.WriteInfo("Pain recovery success!");
+            sharedData.logger.WriteInfo("Pain recovery QTE completed");
 #endif
-
-            string message = sharedData.localeConfig.PainkillersSuccess;
-            messageHandle = sharedData.notifier.ReplaceOne(message, blinking: true, messageHandle, Notifier.Color.GREEN);
         }
 
         private void ShowMessage() {

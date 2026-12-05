@@ -7,5 +7,6 @@ namespace GunshotWound2.InventoryFeature {
         public EcsEntity owner;
         public ItemTemplate item;
         public EcsEntity target;
+        public bool instant;
     }
 }

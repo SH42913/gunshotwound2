@@ -3,10 +3,13 @@ namespace GunshotWound2.InventoryFeature {
     using GTA;
     using GTA.Math;
     using PedsFeature;
+    using PlayerFeature;
     using Scellecs.Morpeh;
     using Utils;
 
     public sealed class InventoryUseSystem : ISystem {
+        private const float MAX_USE_RANGE = 3f;
+
         private readonly SharedData sharedData;
         private Filter usages;
         private Request<UseItemRequest> useItemRequest;
@@ -59,11 +62,19 @@ namespace GunshotWound2.InventoryFeature {
                     sharedData.logger.WriteInfo($"Target of {currentUsing.itemTemplate.key} of {inventory.modelHash} is gone");
 #endif
                     removeProgress = true;
-                } else if (currentUsing.remainingTime > 0f) {
-                    UpdateUsing(owner, inventory, currentUsing, out removeProgress);
                 } else {
-                    HandleFinish(owner, ref inventory, currentUsing, convertedPed);
-                    removeProgress = true;
+                    var context = new ItemUseContext(sharedData,
+                                                     currentUsing.itemTemplate,
+                                                     owner,
+                                                     currentUsing.target,
+                                                     isInProgress: true);
+
+                    if (currentUsing.remainingTime > 0f) {
+                        UpdateUsing(context, convertedPed, inventory, out removeProgress);
+                    } else {
+                        HandleFinish(context, ref inventory, convertedPed);
+                        removeProgress = true;
+                    }
                 }
 
                 if (removeProgress) {
@@ -87,26 +98,48 @@ namespace GunshotWound2.InventoryFeature {
 
         private void ProcessRequests() {
             foreach (UseItemRequest request in useItemRequest.Consume()) {
-                EcsEntity owner = request.owner;
-                if (owner.IsNullOrDisposed()) {
-                    continue;
-                }
+                ProcessRequest(request);
+            }
+        }
 
-                bool success = TryProcessRequest(request, out string message);
-                bool isPlayer = owner.GetComponent<ConvertedPed>().isPlayer;
-                if (isPlayer) {
-                    if (success) {
-                        ShowSuccess(message, blinking: false);
+        private void ProcessRequest(in UseItemRequest request) {
+            EcsEntity owner = request.owner;
+            if (owner.IsNullOrDisposed()) {
+                return;
+            }
 
-                        string progressString = !string.IsNullOrEmpty(request.item.progressDescriptionKey)
-                                ? sharedData.localeConfig.GetTranslation(request.item.progressDescriptionKey)
-                                : sharedData.localeConfig.AnyItemProgress;
+            if (request.item == null) {
+                sharedData.logger.WriteError("Trying to use null item");
+                return;
+            }
 
-                        sharedData.uiService.ShowProgressIndicator(progressString);
-                    } else {
-                        ShowError(message);
-                    }
-                }
+            ref ConvertedPed convertedOwner = ref owner.GetComponent<ConvertedPed>(out bool hasPed);
+            if (!hasPed) {
+                sharedData.logger.WriteError($"Trying to use {request.item.key} by invalid owner");
+                return;
+            }
+
+            bool isPlayer = convertedOwner.isPlayer;
+            if (request.instant) {
+                ProcessInstantUse(request, isPlayer);
+                return;
+            }
+
+            bool success = TryProcessRequest(request, out string message);
+            if (!isPlayer) {
+                return;
+            }
+
+            if (success) {
+                ShowSuccess(message, blinking: false);
+
+                string progressString = !string.IsNullOrEmpty(request.item.progressDescriptionKey)
+                        ? sharedData.localeConfig.GetTranslation(request.item.progressDescriptionKey)
+                        : sharedData.localeConfig.AnyItemProgress;
+
+                sharedData.uiService.ShowProgressIndicator(progressString);
+            } else {
+                ShowError(message);
             }
         }
 
@@ -120,14 +153,61 @@ namespace GunshotWound2.InventoryFeature {
                 return false;
             }
 
+            if (!TryCreateUseContext(request, out ItemUseContext context, out message)) {
+                return false;
+            }
+
+            ItemTemplate item = context.item;
+            EcsEntity target = context.target;
+            if (!CanUse(context, out message)) {
+#if DEBUG
+                sharedData.logger.WriteInfo($"{owner.GetComponent<Inventory>().modelHash} failed start condition of {item.key}");
+#endif
+                return false;
+            }
+
+            ref ConvertedPed convertedOwner = ref owner.GetComponent<ConvertedPed>();
+            ref ConvertedPed convertedTarget = ref target.GetComponent<ConvertedPed>();
+            int durationInMs = item.applyDuration.ConvertToMilliSec();
+            if (!convertedTarget.isPlayer && !convertedTarget.isRagdoll) {
+                convertedTarget.thisPed.Task.StandStill(durationInMs);
+            }
+
+            message = item.effect.OnStart(context);
+            PlayUseAnimation(context, convertedOwner, convertedTarget, durationInMs);
+
+            owner.SetComponent(new CurrentlyUsingItem {
+                itemTemplate = item,
+                target = target,
+                remainingTime = item.applyDuration,
+            });
+
+#if DEBUG
+            sharedData.logger.WriteInfo($"Success start {item.key} usage for {owner.GetComponent<Inventory>().modelHash}");
+#endif
+            return true;
+        }
+
+        private void ProcessInstantUse(in UseItemRequest request, bool isPlayer) {
+            if (TryCreateUseContext(request, out ItemUseContext context, out string message)) {
+                ref Inventory inventory = ref context.owner.GetComponent<Inventory>();
+                ref ConvertedPed convertedOwner = ref context.owner.GetComponent<ConvertedPed>();
+                HandleFinish(context, ref inventory, convertedOwner);
+            } else if (isPlayer) {
+                ShowError(message);
+            }
+        }
+
+        private bool TryCreateUseContext(in UseItemRequest request, out ItemUseContext context, out string failMessage) {
+            EcsEntity owner = request.owner;
             ItemTemplate item = request.item;
             ref Inventory inventory = ref owner.GetComponent<Inventory>();
             if (!inventory.Has(item)) {
 #if DEBUG
                 sharedData.logger.WriteInfo($"{inventory.modelHash} doesn't have enough of {item.key}");
 #endif
-                string itemCountString = item.GetPluralTranslation(sharedData.localeConfig, count: 0);
-                message = $"{sharedData.localeConfig.YourInventory} {itemCountString}";
+                failMessage = GetNoItemMessage(item);
+                context = default;
                 return false;
             }
 
@@ -136,59 +216,83 @@ namespace GunshotWound2.InventoryFeature {
 #if DEBUG
                 sharedData.logger.WriteInfo($"Can't use {item.key} of {inventory.modelHash}, target is gone");
 #endif
-                message = null;
+                failMessage = null;
+                context = default;
                 return false;
             }
 
-            if (item.startAction.Invoke(sharedData, owner, target, out message)) {
-                ref ConvertedPed convertedOwner = ref owner.GetComponent<ConvertedPed>();
-                ref ConvertedPed convertedTarget = ref target.GetComponent<ConvertedPed>();
-                int durationInMs = item.duration.ConvertToMilliSec();
+            context = new ItemUseContext(sharedData, item, owner, target, isInProgress: false);
+            failMessage = null;
+            return true;
+        }
 
-                CrClipAsset crClipAsset;
-                var flags = AnimationFlags.Secondary;
-                Ped ownerPed = convertedOwner.thisPed;
-                if (owner == target) {
-                    crClipAsset = new CrClipAsset(item.selfAnimation.dict, item.selfAnimation.name);
-                    flags |= AnimationFlags.UpperBodyOnly;
-                } else {
-                    if (convertedTarget.isRagdoll) {
-                        crClipAsset = new CrClipAsset(item.otherRagdollAnimation.dict, item.otherRagdollAnimation.name);
-                    } else {
-                        crClipAsset = new CrClipAsset(item.otherAnimation.dict, item.otherAnimation.name);
-                        flags |= AnimationFlags.UpperBodyOnly;
-                    }
+        private bool CanUse(in ItemUseContext context, out string message) {
+            if (!context.item.effect.CanUse(context, out message)) {
+                return false;
+            }
 
-                    if (convertedOwner.thisPed.CurrentVehicle == null) {
-                        ownerPed.Task.TurnTo(convertedTarget.thisPed, durationInMs);
-                        RotatePedToOther(ownerPed, convertedTarget.thisPed);
-                    }
+            ref ConvertedPed convertedOwner = ref context.owner.GetComponent<ConvertedPed>();
+            ref ConvertedPed convertedTarget = ref context.target.GetComponent<ConvertedPed>();
+            if (!IsAbleToInteract(convertedOwner, convertedTarget)) {
+                message = sharedData.localeConfig.StayStillWhileUsingItem;
+                return false;
+            }
+
+            return true;
+        }
+
+        private static bool IsAbleToInteract(in ConvertedPed owner, in ConvertedPed target) {
+            Ped ownerPed = owner.thisPed;
+            Ped targetPed = target.thisPed;
+            if (ownerPed.Handle == targetPed.Handle) {
+                return target.IsAbleToDoSomething();
+            }
+
+            Vehicle vehicle = ownerPed.CurrentVehicle;
+            if (vehicle != null) {
+                if (vehicle != targetPed.CurrentVehicle) {
+                    return false;
                 }
 
-                ownerPed.Task.PlayAnimation(crClipAsset,
-                                            AnimationBlendDelta.NormalBlendIn,
-                                            AnimationBlendDelta.NormalBlendOut,
-                                            durationInMs,
-                                            flags,
-                                            startPhase: 0f);
-
-                owner.SetComponent(new CurrentlyUsingItem {
-                    itemTemplate = item,
-                    target = target,
-                    remainingTime = item.duration,
-                });
-
-#if DEBUG
-                sharedData.logger.WriteInfo($"Success start {item.key} usage for {inventory.modelHash}");
-#endif
-
-                return true;
-            } else {
-#if DEBUG
-                sharedData.logger.WriteInfo($"{inventory.modelHash} failed start condition of {item.key}");
-#endif
-                return false;
+                return owner.IsAbleToDoSomething() && target.IsAbleToDoSomething();
             }
+
+            return (targetPed.IsRagdoll || target.IsAbleToDoSomething())
+                   && owner.IsAbleToDoSomething()
+                   && ownerPed.IsInRange(targetPed.Position, MAX_USE_RANGE);
+        }
+
+        private static void PlayUseAnimation(in ItemUseContext context,
+                                             in ConvertedPed convertedOwner,
+                                             in ConvertedPed convertedTarget,
+                                             int durationInMs) {
+            ItemTemplate item = context.item;
+            Ped ownerPed = convertedOwner.thisPed;
+            var flags = AnimationFlags.Secondary;
+            (string dict, string name) animation;
+            if (context.IsSelfUse) {
+                animation = item.selfAnimation;
+                flags |= AnimationFlags.UpperBodyOnly;
+            } else {
+                if (convertedTarget.isRagdoll) {
+                    animation = item.otherRagdollAnimation;
+                } else {
+                    animation = item.otherAnimation;
+                    flags |= AnimationFlags.UpperBodyOnly;
+                }
+
+                if (ownerPed.CurrentVehicle == null) {
+                    ownerPed.Task.TurnTo(convertedTarget.thisPed, durationInMs);
+                    RotatePedToOther(ownerPed, convertedTarget.thisPed);
+                }
+            }
+
+            ownerPed.Task.PlayAnimation(new CrClipAsset(animation.dict, animation.name),
+                                        AnimationBlendDelta.NormalBlendIn,
+                                        AnimationBlendDelta.NormalBlendOut,
+                                        durationInMs,
+                                        flags,
+                                        startPhase: 0f);
         }
 
         private static void RotatePedToOther(Ped ped, Ped other) {
@@ -197,43 +301,70 @@ namespace GunshotWound2.InventoryFeature {
             ped.Quaternion = Quaternion.LookRotation(direction, up);
         }
 
-        private void UpdateUsing(EcsEntity owner,
+        private void UpdateUsing(in ItemUseContext context,
+                                 in ConvertedPed convertedOwner,
                                  in Inventory inventory,
-                                 in CurrentlyUsingItem currentlyUsing,
                                  out bool removeProgress) {
-            ItemTemplate item = currentlyUsing.itemTemplate;
-            if (item.progressAction.Invoke(sharedData, owner, currentlyUsing.target, out string message)) {
+            if (CanUse(context, out string message)) {
+                if (convertedOwner.isPlayer && convertedOwner.thisPed.CurrentVehicle.IsValid()) {
+                    PlayerEffects.DisableVehicleControlThisFrame();
+                }
+
                 removeProgress = false;
-                ShowSuccess(message, blinking: false);
                 return;
             }
 
 #if DEBUG
-            sharedData.logger.WriteInfo($"Item {item.key} of {inventory.modelHash} was canceled during progress");
+            sharedData.logger.WriteInfo($"Item {context.item.key} of {inventory.modelHash} was canceled during progress");
 #endif
             ShowError(message);
             removeProgress = true;
         }
 
-        private void HandleFinish(EcsEntity owner,
-                                  ref Inventory inventory,
-                                  in CurrentlyUsingItem currentlyUsing,
-                                  in ConvertedPed convertedPed) {
-            ItemTemplate item = currentlyUsing.itemTemplate;
-            EcsEntity target = currentlyUsing.target;
-            InventoryConfig inventoryConfig = sharedData.mainConfig.inventoryConfig;
-            bool dontConsume = inventoryConfig.DontSpendMedicalItemsInEmergencyVehicles && convertedPed.IsInEmergencyVehicle(out _);
-            if (item.finishAction.Invoke(sharedData, owner, target, out string message) && (dontConsume || inventory.Consume(item))) {
-#if DEBUG
-                int amount = inventory.AmountOf(item);
-                sharedData.logger.WriteInfo($"Item {item.key} of {inventory.modelHash} successfully used, amount={amount}");
-#endif
-                ShowSuccess(message, blinking: true);
-            } else {
+        private void HandleFinish(in ItemUseContext context, ref Inventory inventory, in ConvertedPed convertedOwner) {
+            ItemTemplate item = context.item;
+            if (!item.effect.CanUse(context, out string message) || !TryConsume(item, ref inventory, convertedOwner, out message)) {
 #if DEBUG
                 sharedData.logger.WriteInfo($"Item {item.key} of {inventory.modelHash} usage was failed during finish");
 #endif
                 ShowError(message);
+                return;
+            }
+
+            item.effect.ApplyEffect(context, out message);
+#if DEBUG
+            int amount = inventory.AmountOf(item);
+            sharedData.logger.WriteInfo($"Item {item.key} of {inventory.modelHash} successfully used, amount={amount}");
+#endif
+            PlayThanksSpeech(context);
+            ShowSuccess(message, blinking: true);
+        }
+
+        private bool TryConsume(ItemTemplate item, ref Inventory inventory, in ConvertedPed convertedOwner, out string message) {
+            InventoryConfig inventoryConfig = sharedData.mainConfig.inventoryConfig;
+            bool dontConsume = inventoryConfig.DontSpendMedicalItemsInEmergencyVehicles && convertedOwner.IsInEmergencyVehicle(out _);
+            if (dontConsume || inventory.Consume(item)) {
+                message = null;
+                return true;
+            }
+
+            message = GetNoItemMessage(item);
+            return false;
+        }
+
+        private string GetNoItemMessage(ItemTemplate item) {
+            string itemCountString = item.GetPluralTranslation(sharedData.localeConfig, count: 0);
+            return $"{sharedData.localeConfig.YourInventory} {itemCountString}";
+        }
+
+        private static void PlayThanksSpeech(in ItemUseContext context) {
+            if (context.IsSelfUse) {
+                return;
+            }
+
+            ref ConvertedPed convertedTarget = ref context.target.GetComponent<ConvertedPed>();
+            if (!convertedTarget.isRagdoll) {
+                convertedTarget.thisPed.PlayAmbientSpeech("GENERIC_THANKS", SpeechModifier.AllowRepeat);
             }
         }
 

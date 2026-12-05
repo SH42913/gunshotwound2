@@ -318,7 +318,7 @@ namespace GunshotWound2.Services {
                 stringBuilder.AppendEndOfLine();
                 stringBuilder.Append(item.GetPluralTranslation(localeConfig, count));
 
-                if (item.Equals(currentlyUsing.itemTemplate)) {
+                if (item == currentlyUsing.itemTemplate) {
                     stringBuilder.AppendFormat(" ({0})", currentlyUsing.ProgressPercent().ToString("P1"));
                 }
             }

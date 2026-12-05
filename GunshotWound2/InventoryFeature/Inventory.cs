@@ -16,7 +16,7 @@ namespace GunshotWound2.InventoryFeature {
             }
 
             foreach ((ItemTemplate template, int count) in inventory.items) {
-                if (itemTemplate.Equals(template)) {
+                if (template == itemTemplate) {
                     return count;
                 }
             }
@@ -29,13 +29,13 @@ namespace GunshotWound2.InventoryFeature {
         }
 
         public static bool TryAdd(this ref Inventory inventory, ItemTemplate itemTemplate, int amount) {
-            if (!itemTemplate.IsValid || amount < 1) {
+            if (itemTemplate == null || amount < 1) {
                 return false;
             }
 
             for (var i = 0; i < inventory.items.Count; i++) {
                 (ItemTemplate template, int count) = inventory.items[i];
-                if (itemTemplate.Equals(template)) {
+                if (template == itemTemplate) {
                     inventory.items[i] = (template, count + amount);
                     return true;
                 }
@@ -48,7 +48,7 @@ namespace GunshotWound2.InventoryFeature {
         public static bool Consume(this ref Inventory inventory, ItemTemplate itemTemplate, int amount = 1) {
             for (int i = inventory.items.Count - 1; i >= 0; i--) {
                 (ItemTemplate template, int count) = inventory.items[i];
-                if (!itemTemplate.Equals(template)) {
+                if (template != itemTemplate) {
                     continue;
                 }
 

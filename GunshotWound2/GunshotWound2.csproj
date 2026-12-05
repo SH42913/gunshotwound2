@@ -126,6 +126,7 @@
     <Compile Include="PainFeature\PainGeneratingSystem.cs" />
     <Compile Include="PainFeature\PainkillersEffect.cs" />
     <Compile Include="PainFeature\PainkillersItem.cs" />
+    <Compile Include="PainFeature\PainkillersItemEffect.cs"/>
     <Compile Include="PedsFeature\FacialIdleAnimSystem.cs" />
     <Compile Include="PedsFeature\InjuredOnGroundUpdateSystem.cs" />
     <Compile Include="PedsFeature\PedCombatPerfSystem.cs" />
@@ -159,8 +160,11 @@
     <Compile Include="TraumaFeature\TraumaFeature.cs" />
     <Compile Include="TraumaFeature\TraumaSystem.cs" />
     <Compile Include="HealthFeature\BandageItem.cs" />
+    <Compile Include="HealthFeature\BandageItemEffect.cs"/>
     <Compile Include="InventoryFeature\AddItemRequest.cs" />
     <Compile Include="InventoryFeature\CurrentlyUsingItem.cs" />
+    <Compile Include="InventoryFeature\IItemEffect.cs"/>
+    <Compile Include="InventoryFeature\ItemUseContext.cs"/>
     <Compile Include="InventoryFeature\Inventory.cs" />
     <Compile Include="InventoryFeature\PedWithInventory.cs"/>
     <Compile Include="InventoryFeature\InventoryFeature.cs" />
