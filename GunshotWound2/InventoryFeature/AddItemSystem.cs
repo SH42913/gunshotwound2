@@ -40,12 +40,7 @@ namespace GunshotWound2.InventoryFeature {
                 }
 
                 bool isPlayer = convertedPed.isPlayer;
-                foreach ((string key, int count) in request.items) {
-                    if (!sharedData.itemRegistry.TryGet(key, out ItemTemplate item)) {
-                        sharedData.logger.WriteError($"There's no item template with key {key}");
-                        continue;
-                    }
-
+                foreach ((ItemTemplate item, int count) in request.items) {
                     if (TryAddItem(ref inventory, item, count) && isPlayer) {
                         string itemCountString = item.GetPluralTranslation(sharedData.localeConfig, count);
                         string notification = $"{sharedData.localeConfig.FoundItems} {itemCountString}";

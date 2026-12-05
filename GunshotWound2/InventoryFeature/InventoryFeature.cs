@@ -17,13 +17,12 @@ namespace GunshotWound2.InventoryFeature {
 
         private static void RegisterFreeItemCheats(SharedData sharedData) {
             foreach (ItemTemplate template in sharedData.itemRegistry.Templates) {
-                string key = template.key;
-                sharedData.cheatListener.Register(FREE_ITEM_CHEAT_PREFIX + key.ToUpperInvariant(), () => {
+                sharedData.cheatListener.Register(FREE_ITEM_CHEAT_PREFIX + template.key.ToUpperInvariant(), () => {
                     if (sharedData.TryGetPlayer(out EcsEntity playerEntity)) {
                         int count = sharedData.random.Next(FREE_ITEM_CHEAT_MIN_COUNT, FREE_ITEM_CHEAT_MAX_COUNT + 1);
                         playerEntity.world.GetRequest<AddItemRequest>().Publish(new AddItemRequest {
                             target = playerEntity,
-                            items = [(key, count),],
+                            items = [(template, count),],
                         });
                     }
                 });

@@ -1,4 +1,5 @@
 namespace GunshotWound2.InventoryFeature {
+    using System;
     using Configs;
     using GTA;
     using GTA.Math;
@@ -36,7 +37,7 @@ namespace GunshotWound2.InventoryFeature {
             ProcessRequests();
         }
 
-        public void Dispose() {
+        void IDisposable.Dispose() {
             StopProgressIndicator();
         }
 

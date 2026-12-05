@@ -5,6 +5,6 @@ namespace GunshotWound2.InventoryFeature {
     [Serializable]
     public struct AddItemRequest : IRequestData {
         public EcsEntity target;
-        public (string Key, int Count)[] items;
+        public (ItemTemplate item, int count)[] items;
     }
 }

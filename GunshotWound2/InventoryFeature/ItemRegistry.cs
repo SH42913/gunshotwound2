@@ -9,8 +9,15 @@ namespace GunshotWound2.InventoryFeature {
 
         public IEnumerable<ItemTemplate> Templates => templates.Values;
 
+        public (ItemTemplate item, int count)[] DefaultLoadout { get; private set; } = [];
+        public (ItemTemplate item, int count)[] MedkitLoadout { get; private set; } = [];
+        public (ItemTemplate item, int count)[] EmergencyVehicleLoadout { get; private set; } = [];
+
         public void Build(InventoryConfig inventoryConfig) {
             templates = inventoryConfig.Items.ToDictionary(x => x.key, StringComparer.OrdinalIgnoreCase);
+            DefaultLoadout = ResolveLoadout(inventoryConfig.DefaultLoadout);
+            MedkitLoadout = ResolveLoadout(inventoryConfig.MedkitLoadout);
+            EmergencyVehicleLoadout = ResolveLoadout(inventoryConfig.EmergencyVehicleLoadout);
         }
 
         public bool TryGet(string key, out ItemTemplate template) {
@@ -20,6 +27,10 @@ namespace GunshotWound2.InventoryFeature {
             }
 
             return templates.TryGetValue(key, out template);
+        }
+
+        private (ItemTemplate item, int count)[] ResolveLoadout(in InventoryConfig.Loadout loadout) {
+            return loadout.items.Select(x => (templates[x.Key], x.Count)).ToArray();
         }
     }
 }

@@ -52,7 +52,7 @@ namespace GunshotWound2.PlayerFeature {
 
                         World.GetRequest<AddItemRequest>().Publish(new AddItemRequest {
                             target = entity,
-                            items = sharedData.mainConfig.inventoryConfig.MedkitLoadout.items,
+                            items = sharedData.itemRegistry.MedkitLoadout,
                         });
 
                         break;
@@ -74,7 +74,7 @@ namespace GunshotWound2.PlayerFeature {
 #endif
                     World.GetRequest<AddItemRequest>().Publish(new AddItemRequest {
                         target = entity,
-                        items = sharedData.mainConfig.inventoryConfig.EmergencyVehicleLoadout.items,
+                        items = sharedData.itemRegistry.EmergencyVehicleLoadout,
                     });
                 }
             }

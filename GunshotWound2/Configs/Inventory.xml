@@ -26,6 +26,10 @@
 
     <!-- Item definitions.
     Key - unique item id, used in loadouts below and in cheat GSW_FREE_<KEY>.
+      Don't rename these keys, hotkeys from KeyBinds.xml are bound to them:
+      "Bandages" - BandagesSelfKey and BandagesClosestKey,
+      "Painkillers" - PainkillersSelfKey, PainkillersClosestKey and the painkillers QTE.
+      Other items can be added to loadouts, but can't be used yet.
     PluralKey - localization key for item count, ProgressKey - optional localization key for progress in Check.
     UseDuration - time in seconds to use the item.
     SelfAnimation - played when you use the item on yourself, OtherAnimation - on another ped,
