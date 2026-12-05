@@ -319,7 +319,8 @@ Avoid renaming `Key` values unless you update every reference in `BodyParts.xml`
 
 ## `Configs\Inventory.xml` – medical items and loadouts
 
-**Purpose**: Controls **how medical items are given and consumed**, and how painkillers behave.
+**Purpose**: Defines **medical items** (what they do, how long they take to use, which animations play) and controls
+**how they are given and consumed**.
 
 **Key options:**
 - `<BlipsToMedkits>`:
@@ -327,20 +328,53 @@ Avoid renaming `Key` values unless you update every reference in `BodyParts.xml`
   - `RefreshTime`: How often the game scans for medkits around the player.
   - `ModelName`: GTA model name used to identify medkits.
 - `DontSpendMedicalItemsInEmergencyVehicles`:
-  - When `TRUE`, using bandages/painkillers inside emergency vehicles does not consume them (convenient for LSPDFR).
-- `<Painkillers Rate="" Duration="" PainMult=""/>`:
-  - `Rate`: Pain points removed per second.
-  - `Duration`: How long the effect lasts (seconds).
-  - `PainMult`: Multiplier for new pain while the effect lasts (`0`–`1`, default `0.5`). Painkillers soften pain, but
-    don't prevent pain shock. Stun pain is not affected.
+  - When `TRUE`, using items inside emergency vehicles does not consume them (convenient for LSPDFR).
 - `<DefaultLoadout>`:
-  - Items all characters receive when they gain an inventory (`Bandages`, `Painkillers`, etc.).
+  - Items all characters receive when they gain an inventory.
 - `<MedkitLoadout>`:
   - Items you gain when you pick up a medkit.
 - `<EmergencyVehicleLoadout>`:
   - Items granted the first time you enter an emergency vehicle.
+  - Every loadout is a list of `<Item Key="" Count=""/>`: `Key` must match an item from `<Items>`, `Count` must be
+    at least `1`.
+- `<Items>`: definitions of all items, one `<Item>` per item:
+  - `Key`: Unique item id. Used in loadouts and in the cheat `GSW_FREE_<KEY>` (e.g. `GSW_FREE_BANDAGES`, gives
+    1–5 items). Keys are case-insensitive.
+  - `PluralKey`: Localization key for the item count in `GunshotWound2.csv`, `{0}` is replaced by the count
+    (e.g. `Inventory.Bandages.Plural` → `{0} bandages`).
+  - `ProgressKey` (optional): Localization key for the progress text shown in Check (`L`) while the item is used.
+  - `UseDuration`: Time in seconds to use the item (greater than `0`).
+  - `<SelfAnimation Dict="" Name=""/>`: Animation played when you use the item on yourself.
+  - `<OtherAnimation Dict="" Name=""/>`: Animation played when you use the item on another ped.
+  - `<OtherRagdollAnimation Dict="" Name=""/>`: Animation played when another ped lies on the ground.
+  - `<Effect Type="" .../>`: What the item does. `Type` selects the behaviour, other attributes are its parameters.
+    A missing parameter takes its default value:
+    - `Type="Bandages"`: bandages the most severe bleeding of the target (internal bleeding from traumas can't be
+      bandaged).
+      - `SeverityMult`: Bleeding severity multiplier (`0`–`1`, default `0.5`).
+    - `Type="Painkillers"`: reduces pain over time.
+      - `Rate`: Pain points removed per second (not less than `0`, default `0.5`).
+      - `Duration`: How long the effect lasts in seconds (greater than `0`, default `90`).
+      - `PainMult`: Multiplier for new pain while the effect lasts (`0`–`1`, default `0.5`). Painkillers soften pain,
+        but don't prevent pain shock. Stun pain is not affected.
 
-You can customize **how generous** the system is with medical supplies and how strong painkillers feel.
+**Hotkeys** from `KeyBinds.xml` use fixed item keys: `BandagesSelfKey`/`BandagesClosestKey` use `Bandages`,
+`PainkillersSelfKey`/`PainkillersClosestKey` (and the painkillers QTE) use `Painkillers`. Don't rename these two keys,
+otherwise the hotkeys stop working.
+
+**Adding an item** with an existing effect (e.g. stronger painkillers):
+
+1. Add an `<Item>` to `<Items>` with a new `Key` and `<Effect Type="Painkillers" .../>` with your parameters.
+2. Add its `PluralKey` (and `ProgressKey`, if used) rows to `GunshotWound2.csv`.
+3. Add the item to the loadouts where it should appear.
+
+The new item can be obtained from loadouts and the `GSW_FREE_<KEY>` cheat. A new hotkey or a new effect type requires
+code changes.
+
+If an item is configured incorrectly (unknown `Type`, missing animation, unknown key in a loadout, parameter out of
+range), GSW2 doesn't start and writes the reason to `ScriptHookVDotNet.log`.
+
+You can customize **how generous** the system is with medical supplies and how strong each item feels.
 
 ---
 

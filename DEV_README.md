@@ -125,9 +125,11 @@ Re-pack only (needs a fresh `bin\…` output): `msbuild GunshotWound2\GunshotWou
     - `WoundFeature` – interprets hit data into wound entities, using configs + `ArmorChecker` and `WoundData`.
     - `TraumaFeature` – long‑term internal damage (`TraumaSystem` and per‑body‑part `*TraumaEffect` classes).
     - `HealthFeature` – health, bleeding, self‑healing and blood FX (`HealthChangeSystem`, `BleedingSystem`, `BleedingFxSystem`, `BloodPoolFxSystem`, `SelfHealingSystem`, `TotalHealCheckSystem`).
-    - `PainFeature` – pain accumulation and effects (`PainGeneratingSystem`, `PainChangeSystem`, `PainkillersItem` / `PainkillersEffect`).
+    - `PainFeature` – pain accumulation and effects (`PainGeneratingSystem`, `PainChangeSystem`,
+      `PainkillersItemEffect` / `PainkillersEffect`).
     - `StatusFeature` – high‑level ped states (warning / distressed / critical / unconscious) and corresponding visuals.
-    - `InventoryFeature` – inventory model and item flow (`Inventory`, `ItemTemplate`, `AddItemSystem`, `InventoryUseSystem`, `UseItemRequest`, `AddItemRequest`).
+    - `InventoryFeature` – inventory model and item flow (`Inventory`, `ItemTemplate`, `ItemRegistry`, `AddItemSystem`,
+      `InventoryUseSystem`, `UseItemRequest`, `AddItemRequest`), see [Inventory and items](#inventory-and-items).
   - Most systems depend only on `SharedData` and ECS components, which keeps the game-facing GTA API usage localized in services and helpers.
 
 - **Runtime data flow**
@@ -166,6 +168,49 @@ Re-pack only (needs a fresh `bin\…` output): `msbuild GunshotWound2\GunshotWou
     device.
     - Gamepad control checks go through `ShvdnCompat.IsDisabledControl*Pressed` (the `Game.IsControl*Pressed` API is
       obsolete in Nightly).
+
+### Inventory and items
+
+Items are **data from `Configs/Inventory.xml`** (`<Items>`), their behaviour is code selected by `<Effect Type="..."/>`.
+The XML format for content creators is described in `CONTENT_README.md`.
+
+- **`ItemTemplate`** (`InventoryFeature/ItemTemplate.cs`) – one item: `key`, `pluralKey`, `progressKey`,
+  `useDuration`, three `ItemAnimation`s and `IItemEffect effect`. `InventoryConfig.FillFrom` creates templates with
+  `ItemTemplate.FromXml`, `InventoryConfig.Validate` calls `ItemTemplate.Validate` (which calls `IItemEffect.Validate`)
+  and checks duplicate keys and loadouts. XML is read **only** in `FromXml` methods (`ItemTemplate`, `ItemAnimation`,
+  effects); constructors take ready values.
+- **`ItemRegistry`** (`SharedData.itemRegistry`) – dictionary `key → ItemTemplate` (case-insensitive), built in
+  `InventoryFeature.Create` from `InventoryConfig.Items`. `InventoryFeature` also registers `GSW_FREE_<KEY>` cheats for
+  every item.
+- **`Inventory`** component + `InventoryExtensions` – the only place for inventory operations: `AmountOf`/`Has`
+  (by template or key), `TryAdd`, `Consume`, `UseItemByKey`. Items are compared by key.
+- **Using an item**: `owner.UseItemByKey(sharedData, key, target, instant)` publishes `UseItemRequest`.
+  `InventoryUseSystem` owns the whole lifecycle common to all items: owner/target checks, `IsAbleToInteract`,
+  `StandStill` of an NPC target, animation choice (self / other / other in ragdoll), progress, vehicle control lock,
+  consuming the item (`DontSpendMedicalItemsInEmergencyVehicles`), `GENERIC_THANKS` and notifications.
+  `instant: true` skips `OnStart`, the animation and progress and goes straight to finishing (used by the painkillers
+  QTE).
+- **`IItemEffect`** – only the item-specific part:
+    - `Validate(itemName, logger)` – check parameters read from XML.
+    - `CanUse(context, out message)` – called on start and on finish (`context.isInProgress`).
+    - `OnStart(context)` – returns the start message.
+    - `ApplyEffect(context, out successMessage)` – called after the item is consumed.
+- **Item keys used by code** (hotkeys, help tips, QTE, medkit GPS) are in `ItemKeys`. Hotkeys are registered by the
+  owning feature (`HealthFeature` – bandages, `PainFeature` – painkillers), not by `InventoryFeature`.
+
+**Adding an item with an existing effect** needs no code: an `<Item>` in `Inventory.xml` + localization rows in
+`GunshotWound2.csv`.
+
+**Adding a new effect:**
+
+1. Create `XxxItemEffect : IItemEffect` in the feature it belongs to (e.g. `TraumaFeature` for a splint) with
+   `public const string TYPE`, a constructor with parameters, `public static IItemEffect FromXml(XElement node)`
+   (missing attributes get `DEFAULT_*` values) and `Validate`.
+2. Add `{ XxxItemEffect.TYPE, XxxItemEffect.FromXml }` to `EFFECT_FACTORIES` in `ItemTemplate`.
+3. Add the `.cs` file to `GunshotWound2.csproj`, describe `Type` and its parameters in `CONTENT_README.md` and the
+   comment in `Inventory.xml`.
+4. If the item needs a hotkey: add the key to `ItemKeys` and register the hotkey in the owning feature with
+   `UseItemByKey`.
 
 ### Menu
 
