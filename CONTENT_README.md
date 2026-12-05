@@ -63,6 +63,8 @@ If GSW2 stops working after an edit, restore your backup and re‑apply changes 
 - `UseScreenEffects`: Enable/disable PostFX (screen effects) for immersion. Can also be toggled in the GSW2 menu
   (**Settings**).
 - `PainShockThreshold`: Pain value at which you fall unconscious.
+- `DelayedPainPercent`: Share of wound pain that is delayed by adrenaline (e.g. `0.65` = 65%). It returns gradually with
+  `DelayedPainSpeed` from `Wounds.xml`.
 - `PainRecoverySpeed`, `BleedHealSpeed`, `SelfHealingRate`: Speeds for pain relief, natural wound closure and passive healing.
 - `HelmetCost`: Money required to buy a helmet via the hotkey (see KeyBinds).
 - `RampagePainMult`: Pain multiplier while in GTA’s Rampage mode.
@@ -100,6 +102,8 @@ After editing, save the file and restart GTA V to ensure changes are applied cle
 - `ClosestPedRange`: Distance (in meters) used for “closest ped” actions (bandage, check, etc.).
 - `Targets`: Relationship flags (`COMPANION`, `RESPECT`, `LIKE`, `PEDESTRIAN`, `NEUTRAL`, `DISLIKE`, `HATE`) controlling which peds GSW2 affects.
 - `PainShockThreshold`: Range of pain threshold for peds.
+- `DelayedPainPercent`: `Min`/`Max` range of the delayed (adrenaline) pain share. Every ped gets its own constant value
+  in this range, so some peds react to wounds faster and some slower.
 - `CustomHealth`, `CustomAccuracy`, `CustomShootRate`:
   - Set `Min`/`Max` to `-1` to keep GTA’s default values.
   - Otherwise, peds get random values within the configured range.
@@ -270,8 +274,9 @@ durability cap by itself—hits still subtract `ArmorDamage` from the ped’s ar
   - Defines wound behavior for heavy melee takedowns (ragdoll duration and multipliers).
 - `UseCustomUnconsciousBehaviour`:
   - When `TRUE`, peds use varied unconscious animations instead of simple ragdoll.
-- `DelayedPainPercent`, `DelayedPainSpeed`:
-  - Control how much pain is delayed (adrenaline) and how fast it returns.
+- `DelayedPainSpeed`:
+  - How fast delayed (adrenaline) pain returns. The delayed share itself is `DelayedPainPercent` in `Player.xml` and
+    `Peds.xml`.
 - `PainfulWoundPercent`, `RagdollOnPainfulWound`:
   - Determine when a wound is considered painful enough to trigger short ragdoll.
 

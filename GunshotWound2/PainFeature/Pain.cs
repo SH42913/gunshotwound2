@@ -9,6 +9,7 @@ namespace GunshotWound2.PainFeature {
         public float diff;
         public bool dontDelayDiff;
         public float delayedDiff;
+        public float delayedPainPercent;
         public float recoveryRate;
         public float max;
         public Notifier.Color statusColor;

@@ -43,6 +43,10 @@
     <PainRecoverySpeed Value="1.0"/>
     <!-- 1.0 means 1.0 pain points will be restored per 1 sec -->
 
+    <DelayedPainPercent Value="0.65"/>
+    <!-- 0.65 means 65% of wound pain will be applied with delay(because of adrenaline).
+    The delayed pain returns with speed DelayedPainSpeed from Wounds.xml -->
+
     <BleedHealSpeed Value="0.1"/>
     <!-- How quickly bleeding will heal by itself -->
 

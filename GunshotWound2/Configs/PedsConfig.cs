@@ -41,6 +41,8 @@ namespace GunshotWound2.Configs {
         public float MinPainShockThreshold;
         public float MaxPainShockThreshold;
         public float MaximalPainRecoverSpeed;
+        public float MinDelayedPainPercent;
+        public float MaxDelayedPainPercent;
 
         public StatusMoveSets MaleStatusMoveSets;
         public StatusMoveSets FemaleStatusMoveSets;
@@ -66,6 +68,10 @@ namespace GunshotWound2.Configs {
             XElement painNode = root.Element("PainShockThreshold");
             MinPainShockThreshold = painNode.GetFloat("Min");
             MaxPainShockThreshold = painNode.GetFloat("Max");
+
+            XElement delayedPainNode = root.Element("DelayedPainPercent");
+            MinDelayedPainPercent = delayedPainNode.GetFloat("Min", defaultValue: PlayerConfig.DEFAULT_DELAYED_PAIN_PERCENT);
+            MaxDelayedPainPercent = delayedPainNode.GetFloat("Max", defaultValue: PlayerConfig.DEFAULT_DELAYED_PAIN_PERCENT);
 
             XElement accuracyNode = root.Element("CustomAccuracy");
             MinAccuracy = accuracyNode.GetInt("Min");
@@ -115,13 +121,18 @@ namespace GunshotWound2.Configs {
             Targets = targets;
         }
 
-        public void Validate(MainConfig mainConfig, ILogger logger) { }
+        public void Validate(MainConfig mainConfig, ILogger logger) {
+            if (MinDelayedPainPercent > MaxDelayedPainPercent) {
+                logger.WriteError("DelayedPainPercent has Min greater than Max");
+            }
+        }
 
         public override string ToString() {
             return $"{nameof(PedsConfig)}:\n"
                    + $"BleedStop: {MaximalBleedStopSpeed.ToString(CultureInfo.InvariantCulture)}\n"
                    + $"StartHealth: {MinStartHealth.ToString()} - {MaxStartHealth.ToString()}\n"
                    + $"MaximalPain: {MinPainShockThreshold.ToString(CultureInfo.InvariantCulture)}-{MaxPainShockThreshold.ToString(CultureInfo.InvariantCulture)}\n"
+                   + $"DelayedPain: {MinDelayedPainPercent.ToString(CultureInfo.InvariantCulture)}-{MaxDelayedPainPercent.ToString(CultureInfo.InvariantCulture)}\n"
                    + $"Accuracy: {MinAccuracy.ToString()} - {MaxAccuracy.ToString()}\n"
                    + $"ShootRate: {MinShootRate.ToString()} - {MaxShootRate.ToString()}\n"
                    + $"PainRecoverSpeed: {MaximalPainRecoverSpeed.ToString(CultureInfo.InvariantCulture)}";

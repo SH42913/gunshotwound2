@@ -13,9 +13,6 @@
     <UseCustomUnconsciousBehaviour Value="TRUE"/>
     <!-- If TRUE - you will see various ped behaviour when they're unconscious, otherwise will be used common ragdoll -->
 
-    <DelayedPainPercent Value="0.65"/>
-    <!-- 0.65 means 65% of wound pain will be applied with delay(because of adrenaline) -->
-
     <DelayedPainSpeed Value="2.0"/>
     <!-- 2.0 means 2.0 points of delayed pain will be applied back per one second -->
 

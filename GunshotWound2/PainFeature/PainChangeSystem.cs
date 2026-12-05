@@ -82,7 +82,7 @@ namespace GunshotWound2.PainFeature {
                 return;
             }
 
-            float toDelay = diff * sharedData.mainConfig.woundConfig.DelayedPainPercent;
+            float toDelay = diff * pain.delayedPainPercent;
             if (toDelay < 1f) {
                 return;
             }

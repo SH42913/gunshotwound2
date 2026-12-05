@@ -93,7 +93,6 @@ namespace GunshotWound2.Configs {
         public bool RagdollOnPainfulWound;
         public float PainfulWoundPercent;
         public bool UseCustomUnconsciousBehaviour;
-        public float DelayedPainPercent;
         public float DelayedPainSpeed;
 
         public int TakedownRagdollDurationMs;
@@ -117,7 +116,6 @@ namespace GunshotWound2.Configs {
             RagdollOnPainfulWound = root.Element(nameof(RagdollOnPainfulWound)).GetBool();
             PainfulWoundPercent = root.Element(nameof(PainfulWoundPercent)).GetFloat();
             UseCustomUnconsciousBehaviour = root.Element(nameof(UseCustomUnconsciousBehaviour)).GetBool();
-            DelayedPainPercent = root.Element(nameof(DelayedPainPercent)).GetFloat();
             DelayedPainSpeed = root.Element(nameof(DelayedPainSpeed)).GetFloat();
 
             XElement itemsNode = root.Element(nameof(Wounds))!;
