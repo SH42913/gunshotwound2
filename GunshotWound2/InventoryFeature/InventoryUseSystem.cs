@@ -133,8 +133,8 @@ namespace GunshotWound2.InventoryFeature {
             if (success) {
                 ShowSuccess(message, blinking: false);
 
-                string progressString = !string.IsNullOrEmpty(request.item.progressDescriptionKey)
-                        ? sharedData.localeConfig.GetTranslation(request.item.progressDescriptionKey)
+                string progressString = !string.IsNullOrEmpty(request.item.progressKey)
+                        ? sharedData.localeConfig.GetTranslation(request.item.progressKey)
                         : sharedData.localeConfig.AnyItemProgress;
 
                 sharedData.uiService.ShowProgressIndicator(progressString);
@@ -168,7 +168,7 @@ namespace GunshotWound2.InventoryFeature {
 
             ref ConvertedPed convertedOwner = ref owner.GetComponent<ConvertedPed>();
             ref ConvertedPed convertedTarget = ref target.GetComponent<ConvertedPed>();
-            int durationInMs = item.applyDuration.ConvertToMilliSec();
+            int durationInMs = item.useDuration.ConvertToMilliSec();
             if (!convertedTarget.isPlayer && !convertedTarget.isRagdoll) {
                 convertedTarget.thisPed.Task.StandStill(durationInMs);
             }
@@ -179,7 +179,7 @@ namespace GunshotWound2.InventoryFeature {
             owner.SetComponent(new CurrentlyUsingItem {
                 itemTemplate = item,
                 target = target,
-                remainingTime = item.applyDuration,
+                remainingTime = item.useDuration,
             });
 
 #if DEBUG
@@ -269,7 +269,7 @@ namespace GunshotWound2.InventoryFeature {
             ItemTemplate item = context.item;
             Ped ownerPed = convertedOwner.thisPed;
             var flags = AnimationFlags.Secondary;
-            (string dict, string name) animation;
+            ItemAnimation animation;
             if (context.IsSelfUse) {
                 animation = item.selfAnimation;
                 flags |= AnimationFlags.UpperBodyOnly;

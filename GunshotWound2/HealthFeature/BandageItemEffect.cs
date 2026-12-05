@@ -1,14 +1,29 @@
 namespace GunshotWound2.HealthFeature {
+    using System.Xml.Linq;
     using GTA;
     using InventoryFeature;
     using PedsFeature;
     using Scellecs.Morpeh;
+    using Utils;
 
     public sealed class BandageItemEffect : IItemEffect {
+        public const string TYPE = "Bandages";
+        private const float DEFAULT_SEVERITY_MULT = 0.5f;
+
         private readonly float severityMult;
 
-        public BandageItemEffect(float severityMult) {
+        private BandageItemEffect(float severityMult) {
             this.severityMult = severityMult;
+        }
+
+        public static IItemEffect FromXml(XElement node) {
+            return new BandageItemEffect(severityMult: node.GetFloat("SeverityMult", defaultValue: DEFAULT_SEVERITY_MULT));
+        }
+
+        public void Validate(string itemName, ILogger logger) {
+            if (severityMult < 0f || severityMult > 1f) {
+                logger.WriteError($"Item {itemName}: {TYPE} effect must have SeverityMult between 0 and 1");
+            }
         }
 
         public bool CanUse(in ItemUseContext context, out string message) {

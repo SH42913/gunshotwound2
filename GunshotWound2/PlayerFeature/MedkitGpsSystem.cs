@@ -2,7 +2,6 @@ namespace GunshotWound2.PlayerFeature {
     using System.Collections.Generic;
     using Configs;
     using GTA;
-    using HealthFeature;
     using InventoryFeature;
     using Scellecs.Morpeh;
     using TraumaFeature;
@@ -44,7 +43,7 @@ namespace GunshotWound2.PlayerFeature {
 
         private void FlashBlipsIfNeed() {
             bool hasTraumas = sharedData.playerEntity.Has<Traumas>();
-            bool hasBandages = sharedData.playerEntity.GetComponent<Inventory>().Has(BandageItem.KEY);
+            bool hasBandages = sharedData.playerEntity.GetComponent<Inventory>().Has(ItemKeys.BANDAGES);
             if (!hasTraumas && hasBandages) {
                 return;
             }

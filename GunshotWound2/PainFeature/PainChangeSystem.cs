@@ -49,7 +49,7 @@ namespace GunshotWound2.PainFeature {
                 if (pain.diff > 0f) {
                     bool skipDelay = pain.dontDelayDiff;
                     if (painkillersActive && !skipDelay) {
-                        pain.diff *= sharedData.mainConfig.inventoryConfig.PainkillersPainMult;
+                        pain.diff *= painkillersEffect.incomingPainMult;
                     }
 
                     if (!skipDelay) {
@@ -183,7 +183,7 @@ namespace GunshotWound2.PainFeature {
         }
 
         private static void RecoverPain(ref Pain pain, ref PainkillersEffect painkillersEffect, float deltaTime) {
-            pain.amount -= painkillersEffect.rate * deltaTime;
+            pain.amount -= painkillersEffect.painRecoveryRate * deltaTime;
             pain.amount -= pain.recoveryRate * deltaTime;
             pain.amount = Math.Max(pain.amount, 0f);
         }

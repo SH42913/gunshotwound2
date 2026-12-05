@@ -45,7 +45,7 @@ namespace GunshotWound2.PlayerFeature {
 
             ref Health health = ref playerEntity.GetComponent<Health>();
             ref Inventory inventory = ref playerEntity.GetComponent<Inventory>();
-            bool hasBandages = inventory.Has(BandageItem.KEY);
+            bool hasBandages = inventory.Has(ItemKeys.BANDAGES);
             if (hasBandages && !bandageHelpShown && TryShowBandageHelp(health)) {
                 bandageHelpShown = true;
                 RefreshTimeToNextHelp();
@@ -53,7 +53,7 @@ namespace GunshotWound2.PlayerFeature {
             }
 
             ref Pain pain = ref playerEntity.GetComponent<Pain>();
-            bool hasPainkillers = inventory.Has(PainkillersItem.KEY);
+            bool hasPainkillers = inventory.Has(ItemKeys.PAINKILLERS);
             if (hasPainkillers && !painkillerHelpShown && TryShowPainkillersHelp(ref pain)) {
                 painkillerHelpShown = true;
                 RefreshTimeToNextHelp();

@@ -1,13 +1,14 @@
 // ReSharper disable InconsistentNaming
 
 namespace GunshotWound2.Configs {
+    using System;
+    using System.Collections.Generic;
     using System.Linq;
     using System.Xml.Linq;
+    using InventoryFeature;
     using Utils;
 
     public sealed class InventoryConfig : MainConfig.IConfig {
-        private const float DEFAULT_PAINKILLERS_PAIN_MULT = 0.5f;
-
         public readonly struct Loadout {
             public readonly (string Key, int Count)[] items;
 
@@ -21,9 +22,7 @@ namespace GunshotWound2.Configs {
         public string MedkitModel;
         public bool DontSpendMedicalItemsInEmergencyVehicles;
 
-        public float PainkillersRate;
-        public float PainkillersDuration;
-        public float PainkillersPainMult;
+        public ItemTemplate[] Items;
 
         public Loadout DefaultLoadout;
         public Loadout MedkitLoadout;
@@ -33,6 +32,7 @@ namespace GunshotWound2.Configs {
 
         public void FillFrom(XDocument doc) {
             XElement root = doc.Element(nameof(InventoryConfig))!;
+            Items = root.Element(nameof(Items))?.Elements("Item").Select(ItemTemplate.FromXml).ToArray() ?? [];
             DefaultLoadout = GetLoadout(root, nameof(DefaultLoadout));
             MedkitLoadout = GetLoadout(root, nameof(MedkitLoadout));
             EmergencyVehicleLoadout = GetLoadout(root, nameof(EmergencyVehicleLoadout));
@@ -42,17 +42,35 @@ namespace GunshotWound2.Configs {
             BlipsToMedkits = medkitNode.GetBool();
             TimeToRefreshMedkits = medkitNode.GetFloat("RefreshTime");
             MedkitModel = medkitNode.GetString("ModelName");
-
-            XElement painkillersNode = root.Element("Painkillers");
-            PainkillersRate = painkillersNode.GetFloat("Rate");
-            PainkillersDuration = painkillersNode.GetFloat("Duration");
-            PainkillersPainMult = painkillersNode.GetFloat("PainMult", defaultValue: DEFAULT_PAINKILLERS_PAIN_MULT);
         }
 
         public void Validate(MainConfig mainConfig, ILogger logger) {
-            if (PainkillersPainMult < 0f || PainkillersPainMult > 1f) {
-                logger.WriteWarning($"Painkillers PainMult must be between 0 and 1, {DEFAULT_PAINKILLERS_PAIN_MULT} will be used");
-                PainkillersPainMult = DEFAULT_PAINKILLERS_PAIN_MULT;
+            if (Items.Length < 1) {
+                logger.WriteError($"There are no items in {nameof(Items)}");
+            }
+
+            var keys = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (ItemTemplate item in Items) {
+                item.Validate(logger);
+                if (!string.IsNullOrEmpty(item.key) && !keys.Add(item.key)) {
+                    logger.WriteError($"Item {item.key} is defined more than once");
+                }
+            }
+
+            ValidateLoadout(DefaultLoadout, nameof(DefaultLoadout), keys, logger);
+            ValidateLoadout(MedkitLoadout, nameof(MedkitLoadout), keys, logger);
+            ValidateLoadout(EmergencyVehicleLoadout, nameof(EmergencyVehicleLoadout), keys, logger);
+        }
+
+        private static void ValidateLoadout(in Loadout loadout, string loadoutName, HashSet<string> keys, ILogger logger) {
+            foreach ((string key, int count) in loadout.items) {
+                if (key == null || !keys.Contains(key)) {
+                    logger.WriteError($"{loadoutName} contains unknown item {key}");
+                }
+
+                if (count < 1) {
+                    logger.WriteError($"{loadoutName} must have Count greater than 0 for item {key}");
+                }
             }
         }
 

@@ -297,7 +297,9 @@ namespace GunshotWound2.Services {
                     stringBuilder.AppendFormat("{0} ({1}, {2})", bleeding.name, bodyPart, bleeding.reason);
                 }
 
-                if (bleeding.toBeBandaged && currentlyUsing.itemTemplate.IsBandages() && currentlyUsing.target == pedEntity) {
+                if (bleeding.toBeBandaged
+                    && currentlyUsing.itemTemplate?.effect is BandageItemEffect
+                    && currentlyUsing.target == pedEntity) {
                     stringBuilder.AppendFormat(" ~g~({0})", currentlyUsing.ProgressPercent().ToString("P1"));
                 }
             }

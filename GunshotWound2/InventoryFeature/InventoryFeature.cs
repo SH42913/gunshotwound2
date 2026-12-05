@@ -11,12 +11,13 @@ namespace GunshotWound2.InventoryFeature {
             systemsGroup.AddSystem(new AddItemSystem(sharedData));
             systemsGroup.AddSystem(new InventoryUseSystem(sharedData));
 
+            sharedData.itemRegistry.Build(sharedData.mainConfig.inventoryConfig);
             RegisterFreeItemCheats(sharedData);
         }
 
         private static void RegisterFreeItemCheats(SharedData sharedData) {
-            for (var i = 0; i < sharedData.itemRegistry.Templates.Count; i++) {
-                string key = sharedData.itemRegistry.Templates[i].key;
+            foreach (ItemTemplate template in sharedData.itemRegistry.Templates) {
+                string key = template.key;
                 sharedData.cheatListener.Register(FREE_ITEM_CHEAT_PREFIX + key.ToUpperInvariant(), () => {
                     if (sharedData.TryGetPlayer(out EcsEntity playerEntity)) {
                         int count = sharedData.random.Next(FREE_ITEM_CHEAT_MIN_COUNT, FREE_ITEM_CHEAT_MAX_COUNT + 1);

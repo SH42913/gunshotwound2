@@ -13,7 +13,6 @@ namespace GunshotWound2.HealthFeature {
             systemsGroup.AddSystem(new BleedingFxSystem(sharedData));
             systemsGroup.AddSystem(new BloodPoolFxSystem(sharedData));
 
-            sharedData.itemRegistry.Register(BandageItem.template);
             sharedData.inputListener.RegisterHotkey(sharedData.mainConfig.BandagesSelfKey, () => BandageSelf(sharedData));
             sharedData.inputListener.RegisterHotkey(sharedData.mainConfig.BandagesClosestKey, () => BandageClosestPed(sharedData));
 
@@ -47,14 +46,14 @@ namespace GunshotWound2.HealthFeature {
 
         private static void BandageSelf(SharedData sharedData) {
             if (sharedData.TryGetPlayer(out EcsEntity playerEntity)) {
-                playerEntity.UseItemByKey(sharedData, BandageItem.KEY);
+                playerEntity.UseItemByKey(sharedData, ItemKeys.BANDAGES);
             }
         }
 
         private static void BandageClosestPed(SharedData sharedData) {
             if (sharedData.TryGetPlayer(out EcsEntity playerEntity)
                 && sharedData.TryGetClosestPedEntity(out _, out EcsEntity pedEntity)) {
-                playerEntity.UseItemByKey(sharedData, BandageItem.KEY, pedEntity);
+                playerEntity.UseItemByKey(sharedData, ItemKeys.BANDAGES, pedEntity);
             }
         }
 

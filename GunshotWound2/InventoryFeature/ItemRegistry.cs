@@ -1,34 +1,25 @@
 namespace GunshotWound2.InventoryFeature {
     using System;
     using System.Collections.Generic;
+    using System.Linq;
+    using Configs;
 
     public sealed class ItemRegistry {
-        private readonly List<ItemTemplate> templates = new(capacity: 4);
+        private Dictionary<string, ItemTemplate> templates = new(StringComparer.OrdinalIgnoreCase);
 
-        public IReadOnlyList<ItemTemplate> Templates => templates;
+        public IEnumerable<ItemTemplate> Templates => templates.Values;
 
-        public void Register(ItemTemplate template) {
-            if (template == null) {
-                throw new ArgumentNullException(nameof(template));
-            }
-
-            if (TryGet(template.key, out _)) {
-                throw new ArgumentException($"Item with key {template.key} is already registered");
-            }
-
-            templates.Add(template);
+        public void Build(InventoryConfig inventoryConfig) {
+            templates = inventoryConfig.Items.ToDictionary(x => x.key, StringComparer.OrdinalIgnoreCase);
         }
 
         public bool TryGet(string key, out ItemTemplate template) {
-            foreach (ItemTemplate registered in templates) {
-                if (registered.key == key) {
-                    template = registered;
-                    return true;
-                }
+            if (string.IsNullOrEmpty(key)) {
+                template = null;
+                return false;
             }
 
-            template = null;
-            return false;
+            return templates.TryGetValue(key, out template);
         }
     }
 }

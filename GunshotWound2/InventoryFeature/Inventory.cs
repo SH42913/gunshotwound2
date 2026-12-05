@@ -95,7 +95,7 @@ namespace GunshotWound2.InventoryFeature {
             }
 
             for (var i = 0; i < inventory.items.Count; i++) {
-                if (inventory.items[i].template.key == itemKey) {
+                if (string.Equals(inventory.items[i].template.key, itemKey, StringComparison.OrdinalIgnoreCase)) {
                     return i;
                 }
             }

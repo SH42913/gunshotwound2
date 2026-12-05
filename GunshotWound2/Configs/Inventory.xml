@@ -6,12 +6,6 @@
     <DontSpendMedicalItemsInEmergencyVehicles Value="FALSE"/>
     <!-- If you're playing LSPDFR, set this Value to TRUE to let yourself bandage without consuming item -->
 
-    <Painkillers Rate="0.5" Duration="90" PainMult="0.5"/>
-    <!-- Rate 0.5 means 0.5 point of pain will be removed per second.
-    Duration 90 means painkiller effect will work for 90 seconds.
-    PainMult 0.5 means new pain is halved while the effect works. Painkillers don't prevent pain shock:
-    a heavy enough wound can still knock you out. Stun pain is not reduced. -->
-
     <!-- GSW will give these items to every new character with inventory -->
     <DefaultLoadout>
         <Item Key="Bandages" Count="2"/>
@@ -29,4 +23,31 @@
         <Item Key="Bandages" Count="6"/>
         <Item Key="Painkillers" Count="2"/>
     </EmergencyVehicleLoadout>
+
+    <!-- Item definitions.
+    Key - unique item id, used in loadouts below and in cheat GSW_FREE_<KEY>.
+    PluralKey - localization key for item count, ProgressKey - optional localization key for progress in Check.
+    UseDuration - time in seconds to use the item.
+    SelfAnimation - played when you use the item on yourself, OtherAnimation - on another ped,
+    OtherRagdollAnimation - on another ped lying on the ground.
+    Effect - what item does, Type selects the behaviour and other attributes are its parameters (default values are shown below):
+      Bandages: SeverityMult 0.5 means bleeding severity is halved.
+      Painkillers: Rate 0.5 means 0.5 point of pain will be removed per second.
+        Duration 90 means painkiller effect will work for 90 seconds.
+        PainMult 0.5 means new pain is halved while the effect works. Painkillers don't prevent pain shock:
+        a heavy enough wound can still knock you out. Stun pain is not reduced. -->
+    <Items>
+        <Item Key="Bandages" PluralKey="Inventory.Bandages.Plural" ProgressKey="BandagingProgress" UseDuration="5">
+            <SelfAnimation Dict="move_m@_idles@shake_off" Name="shakeoff_1"/>
+            <OtherAnimation Dict="anim@amb@clubhouse@tutorial@bkr_tut_ig3@" Name="machinic_loop_mechandplayer"/>
+            <OtherRagdollAnimation Dict="anim@amb@clubhouse@tutorial@bkr_tut_ig3@" Name="machinic_loop_mechandplayer"/>
+            <Effect Type="Bandages" SeverityMult="0.5"/>
+        </Item>
+        <Item Key="Painkillers" PluralKey="Inventory.Painkillers.Plural" UseDuration="2">
+            <SelfAnimation Dict="mp_player_intdrink" Name="loop_bottle"/>
+            <OtherAnimation Dict="mp_common" Name="givetake1_b"/>
+            <OtherRagdollAnimation Dict="amb@medic@standing@tendtodead@idle_a" Name="idle_c"/>
+            <Effect Type="Painkillers" Rate="0.5" Duration="90" PainMult="0.5"/>
+        </Item>
+    </Items>
 </InventoryConfig>

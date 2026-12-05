@@ -8,7 +8,6 @@ namespace GunshotWound2.PainFeature {
             systemsGroup.AddSystem(new PainGeneratingSystem(sharedData));
             systemsGroup.AddSystem(new PainChangeSystem(sharedData));
 
-            sharedData.itemRegistry.Register(PainkillersItem.template);
             sharedData.inputListener.RegisterHotkey(sharedData.mainConfig.PainkillersSelfKey, () => PainkillersSelf(sharedData));
             sharedData.inputListener.RegisterHotkey(sharedData.mainConfig.PainkillersClosestKey,
                                                     () => PainkillersToClosestPed(sharedData));
@@ -24,14 +23,14 @@ namespace GunshotWound2.PainFeature {
 
         private static void PainkillersSelf(SharedData sharedData) {
             if (sharedData.TryGetPlayer(out EcsEntity playerEntity) && !playerEntity.GetComponent<Pain>().TooMuchPain()) {
-                playerEntity.UseItemByKey(sharedData, PainkillersItem.KEY);
+                playerEntity.UseItemByKey(sharedData, ItemKeys.PAINKILLERS);
             }
         }
 
         private static void PainkillersToClosestPed(SharedData sharedData) {
             if (sharedData.TryGetPlayer(out EcsEntity playerEntity)
                 && sharedData.TryGetClosestPedEntity(out _, out EcsEntity pedEntity)) {
-                playerEntity.UseItemByKey(sharedData, PainkillersItem.KEY, pedEntity);
+                playerEntity.UseItemByKey(sharedData, ItemKeys.PAINKILLERS, pedEntity);
             }
         }
     }
