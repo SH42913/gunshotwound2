@@ -32,7 +32,7 @@
     <PainShockThreshold Min="60.0" Max="120.0"/>
     <!-- Same as for player, but GSWPeds will have random MaximalPain between Min and Max. -->
 
-    <DelayedPainPercent Min="0.5" Max="0.7"/>
+    <DelayedPainPercent Min="0.35" Max="0.75"/>
     <!-- Same as for player, but every GSWPed will have its own random value between Min and Max,
     so some peds react to wounds faster and some slower. -->
 
