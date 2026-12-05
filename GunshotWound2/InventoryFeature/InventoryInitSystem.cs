@@ -42,7 +42,7 @@ namespace GunshotWound2.InventoryFeature {
 
                 //TODO: Load state
                 foreach ((string key, int count) in sharedData.mainConfig.inventoryConfig.DefaultLoadout.items) {
-                    if (InventoryFeature.TryGetTemplate(key, out ItemTemplate item)) {
+                    if (sharedData.itemRegistry.TryGet(key, out ItemTemplate item)) {
                         inventory.TryAdd(item, count);
                     } else {
                         sharedData.logger.WriteError($"There's no item template with key {key}");

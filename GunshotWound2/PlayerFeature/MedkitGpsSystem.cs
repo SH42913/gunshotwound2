@@ -44,7 +44,7 @@ namespace GunshotWound2.PlayerFeature {
 
         private void FlashBlipsIfNeed() {
             bool hasTraumas = sharedData.playerEntity.Has<Traumas>();
-            bool hasBandages = sharedData.playerEntity.GetComponent<Inventory>().Has(BandageItem.template);
+            bool hasBandages = sharedData.playerEntity.GetComponent<Inventory>().Has(BandageItem.KEY);
             if (!hasTraumas && hasBandages) {
                 return;
             }

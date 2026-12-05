@@ -16,8 +16,8 @@ namespace GunshotWound2.HealthFeature {
                                                                "machinic_loop_mechandplayer"),
                                                            effect: new BandageItemEffect(severityMult: 0.5f));
 
-        public static bool IsBandage(this ItemTemplate item) {
-            return item?.effect is BandageItemEffect;
+        public static bool IsBandages(this ItemTemplate item) {
+            return item != null && item.key == KEY;
         }
     }
 }

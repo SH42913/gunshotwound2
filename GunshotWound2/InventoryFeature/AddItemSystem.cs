@@ -41,7 +41,7 @@ namespace GunshotWound2.InventoryFeature {
 
                 bool isPlayer = convertedPed.isPlayer;
                 foreach ((string key, int count) in request.items) {
-                    if (!InventoryFeature.TryGetTemplate(key, out ItemTemplate item)) {
+                    if (!sharedData.itemRegistry.TryGet(key, out ItemTemplate item)) {
                         sharedData.logger.WriteError($"There's no item template with key {key}");
                         continue;
                     }

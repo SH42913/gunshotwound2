@@ -2,8 +2,6 @@ namespace GunshotWound2.PedsFeature {
     using Compat;
     using Configs;
     using GTA;
-    using HealthFeature;
-    using PainFeature;
     using Scellecs.Morpeh;
     using Utils;
 
@@ -22,8 +20,6 @@ namespace GunshotWound2.PedsFeature {
             MainConfig mainConfig = sharedData.mainConfig;
             InputListener inputListener = sharedData.inputListener;
             inputListener.RegisterHotkey(mainConfig.CheckClosestKey, () => CheckClosestPed(sharedData));
-            inputListener.RegisterHotkey(mainConfig.BandagesClosestKey, () => BandageClosestPed(sharedData));
-            inputListener.RegisterHotkey(mainConfig.PainkillersClosestKey, () => PainkillersToClosestPed(sharedData));
 
 #if DEBUG
             sharedData.cheatListener.Register("GSW_TEST_RAGDOLL", () => {
@@ -48,20 +44,6 @@ namespace GunshotWound2.PedsFeature {
         public static void CheckClosestPed(SharedData sharedData) {
             if (sharedData.TryGetClosestPedEntity(out _, out EcsEntity pedEntity)) {
                 sharedData.pedStateService.Check(pedEntity);
-            }
-        }
-
-        private static void BandageClosestPed(SharedData sharedData) {
-            if (sharedData.TryGetPlayer(out EcsEntity playerEntity)
-                && sharedData.TryGetClosestPedEntity(out _, out EcsEntity pedEntity)) {
-                HealthFeature.StartBandaging(pedEntity, medic: playerEntity);
-            }
-        }
-
-        private static void PainkillersToClosestPed(SharedData sharedData) {
-            if (sharedData.TryGetPlayer(out EcsEntity playerEntity)
-                && sharedData.TryGetClosestPedEntity(out _, out EcsEntity pedEntity)) {
-                PainFeature.UsePainkillers(pedEntity, medic: playerEntity);
             }
         }
     }

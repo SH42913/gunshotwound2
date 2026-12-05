@@ -1,8 +1,6 @@
 namespace GunshotWound2.PlayerFeature {
     using System.Collections.Generic;
     using GTA;
-    using HealthFeature;
-    using PainFeature;
     using Scellecs.Morpeh;
     using Utils;
 
@@ -22,18 +20,6 @@ namespace GunshotWound2.PlayerFeature {
 
             sharedData.inputListener.RegisterHotkey(sharedData.mainConfig.CheckSelfKey, () => CheckPlayer(sharedData));
             sharedData.inputListener.RegisterHotkey(sharedData.mainConfig.HelmetKey, () => ToggleHelmet(sharedData));
-
-            sharedData.inputListener.RegisterHotkey(sharedData.mainConfig.BandagesSelfKey, () => {
-                if (sharedData.TryGetPlayer(out EcsEntity playerEntity)) {
-                    HealthFeature.StartBandaging(playerEntity);
-                }
-            });
-
-            sharedData.inputListener.RegisterHotkey(sharedData.mainConfig.PainkillersSelfKey, () => {
-                if (sharedData.TryGetPlayer(out EcsEntity playerEntity) && !playerEntity.GetComponent<Pain>().TooMuchPain()) {
-                    PainFeature.UsePainkillers(playerEntity);
-                }
-            });
 
             sharedData.cheatListener.Register("GSW_HEAL", () => {
                 Ped playerChar = Game.Player.Character;

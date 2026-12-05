@@ -13,6 +13,10 @@ namespace GunshotWound2.HealthFeature {
             systemsGroup.AddSystem(new BleedingFxSystem(sharedData));
             systemsGroup.AddSystem(new BloodPoolFxSystem(sharedData));
 
+            sharedData.itemRegistry.Register(BandageItem.template);
+            sharedData.inputListener.RegisterHotkey(sharedData.mainConfig.BandagesSelfKey, () => BandageSelf(sharedData));
+            sharedData.inputListener.RegisterHotkey(sharedData.mainConfig.BandagesClosestKey, () => BandageClosestPed(sharedData));
+
             sharedData.inputListener.RegisterHotkey(sharedData.mainConfig.HealKey, () => {
                 Ped ped = Game.Player.Character;
                 ped.Health = ped.MaxHealth;
@@ -33,15 +37,6 @@ namespace GunshotWound2.HealthFeature {
 #endif
 
             sharedData.cheatListener.Register("GSW_KILL_PLAYER", () => KillPlayer(sharedData, "GSW_KILL_PLAYER"));
-
-            sharedData.cheatListener.Register("GSW_FREE_BANDAGES", () => {
-                if (sharedData.TryGetPlayer(out EcsEntity playerEntity)) {
-                    playerEntity.world.GetRequest<AddItemRequest>().Publish(new AddItemRequest {
-                        target = playerEntity,
-                        items = [(BandageItem.KEY, 5),],
-                    });
-                }
-            });
         }
 
         public static void KillPlayer(SharedData sharedData, string reason) {
@@ -50,13 +45,17 @@ namespace GunshotWound2.HealthFeature {
             }
         }
 
-        public static void StartBandaging(EcsEntity target, EcsEntity medic = null) {
-            medic ??= target;
-            medic.world.GetRequest<UseItemRequest>().Publish(new UseItemRequest {
-                owner = medic,
-                target = target,
-                item = BandageItem.template,
-            });
+        private static void BandageSelf(SharedData sharedData) {
+            if (sharedData.TryGetPlayer(out EcsEntity playerEntity)) {
+                playerEntity.UseItemByKey(sharedData, BandageItem.KEY);
+            }
+        }
+
+        private static void BandageClosestPed(SharedData sharedData) {
+            if (sharedData.TryGetPlayer(out EcsEntity playerEntity)
+                && sharedData.TryGetClosestPedEntity(out _, out EcsEntity pedEntity)) {
+                playerEntity.UseItemByKey(sharedData, BandageItem.KEY, pedEntity);
+            }
         }
 
         public static float CalculateSeverityOfAllBleedingWounds(EcsEntity entity) {

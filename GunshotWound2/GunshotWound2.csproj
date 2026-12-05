@@ -171,6 +171,7 @@
     <Compile Include="InventoryFeature\InventoryInitSystem.cs" />
     <Compile Include="InventoryFeature\AddItemSystem.cs" />
     <Compile Include="InventoryFeature\InventoryUseSystem.cs" />
+    <Compile Include="InventoryFeature\ItemRegistry.cs"/>
     <Compile Include="InventoryFeature\ItemTemplate.cs" />
     <Compile Include="InventoryFeature\UseItemRequest.cs" />
     <Compile Include="PedsFeature\PedMovementSystem.cs" />

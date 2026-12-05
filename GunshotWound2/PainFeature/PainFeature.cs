@@ -8,6 +8,11 @@ namespace GunshotWound2.PainFeature {
             systemsGroup.AddSystem(new PainGeneratingSystem(sharedData));
             systemsGroup.AddSystem(new PainChangeSystem(sharedData));
 
+            sharedData.itemRegistry.Register(PainkillersItem.template);
+            sharedData.inputListener.RegisterHotkey(sharedData.mainConfig.PainkillersSelfKey, () => PainkillersSelf(sharedData));
+            sharedData.inputListener.RegisterHotkey(sharedData.mainConfig.PainkillersClosestKey,
+                                                    () => PainkillersToClosestPed(sharedData));
+
 #if DEBUG
             sharedData.cheatListener.Register("GSW_RANDOM_PAIN", () => {
                 if (sharedData.TryGetPlayer(out EcsEntity playerEntity)) {
@@ -15,24 +20,19 @@ namespace GunshotWound2.PainFeature {
                 }
             });
 #endif
-
-            sharedData.cheatListener.Register("GSW_FREE_PAINKILLERS", () => {
-                if (sharedData.TryGetPlayer(out EcsEntity playerEntity)) {
-                    playerEntity.world.GetRequest<AddItemRequest>().Publish(new AddItemRequest {
-                        target = playerEntity,
-                        items = [(PainkillersItem.KEY, 3),],
-                    });
-                }
-            });
         }
 
-        public static void UsePainkillers(EcsEntity target, EcsEntity medic = null) {
-            medic ??= target;
-            medic.world.GetRequest<UseItemRequest>().Publish(new UseItemRequest {
-                owner = medic,
-                target = target,
-                item = PainkillersItem.template,
-            });
+        private static void PainkillersSelf(SharedData sharedData) {
+            if (sharedData.TryGetPlayer(out EcsEntity playerEntity) && !playerEntity.GetComponent<Pain>().TooMuchPain()) {
+                playerEntity.UseItemByKey(sharedData, PainkillersItem.KEY);
+            }
+        }
+
+        private static void PainkillersToClosestPed(SharedData sharedData) {
+            if (sharedData.TryGetPlayer(out EcsEntity playerEntity)
+                && sharedData.TryGetClosestPedEntity(out _, out EcsEntity pedEntity)) {
+                playerEntity.UseItemByKey(sharedData, PainkillersItem.KEY, pedEntity);
+            }
         }
     }
 }

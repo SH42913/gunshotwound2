@@ -1,29 +1,31 @@
 namespace GunshotWound2.InventoryFeature {
-    using HealthFeature;
-    using PainFeature;
     using Scellecs.Morpeh;
 
     public static class InventoryFeature {
+        private const string FREE_ITEM_CHEAT_PREFIX = "GSW_FREE_";
+        private const int FREE_ITEM_CHEAT_MIN_COUNT = 1;
+        private const int FREE_ITEM_CHEAT_MAX_COUNT = 5;
+
         public static void Create(SystemsGroup systemsGroup, SharedData sharedData) {
             systemsGroup.AddSystem(new InventoryInitSystem(sharedData));
             systemsGroup.AddSystem(new AddItemSystem(sharedData));
             systemsGroup.AddSystem(new InventoryUseSystem(sharedData));
 
-#if DEBUG
-#endif
+            RegisterFreeItemCheats(sharedData);
         }
 
-        public static bool TryGetTemplate(string key, out ItemTemplate template) {
-            switch (key) {
-                case BandageItem.KEY:
-                    template = BandageItem.template;
-                    return true;
-                case PainkillersItem.KEY:
-                    template = PainkillersItem.template;
-                    return true;
-                default:
-                    template = default;
-                    return false;
+        private static void RegisterFreeItemCheats(SharedData sharedData) {
+            for (var i = 0; i < sharedData.itemRegistry.Templates.Count; i++) {
+                string key = sharedData.itemRegistry.Templates[i].key;
+                sharedData.cheatListener.Register(FREE_ITEM_CHEAT_PREFIX + key.ToUpperInvariant(), () => {
+                    if (sharedData.TryGetPlayer(out EcsEntity playerEntity)) {
+                        int count = sharedData.random.Next(FREE_ITEM_CHEAT_MIN_COUNT, FREE_ITEM_CHEAT_MAX_COUNT + 1);
+                        playerEntity.world.GetRequest<AddItemRequest>().Publish(new AddItemRequest {
+                            target = playerEntity,
+                            items = [(key, count),],
+                        });
+                    }
+                });
             }
         }
     }

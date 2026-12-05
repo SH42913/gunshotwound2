@@ -35,7 +35,7 @@ namespace GunshotWound2.PlayerFeature {
             }
 
             ref ConvertedPed convertedPed = ref entity.GetComponent<ConvertedPed>();
-            bool hasPainkillers = entity.GetComponent<Inventory>().Has(PainkillersItem.template);
+            bool hasPainkillers = entity.GetComponent<Inventory>().Has(PainkillersItem.KEY);
             if (tooMuchPain && hasPainkillers && !convertedPed.hasSpineDamage) {
                 remainingClicks = (int)(pain.Percent() * 10);
 #if DEBUG
@@ -71,11 +71,7 @@ namespace GunshotWound2.PlayerFeature {
 
             remainingClicks = -1;
             sharedData.notifier.HideOne(messageHandle);
-            World.GetRequest<UseItemRequest>().Publish(new UseItemRequest {
-                owner = entity,
-                item = PainkillersItem.template,
-                instant = true,
-            });
+            entity.UseItemByKey(sharedData, PainkillersItem.KEY, instant: true);
 #if DEBUG
             sharedData.logger.WriteInfo("Pain recovery QTE completed");
 #endif

@@ -3,6 +3,7 @@ namespace GunshotWound2 {
     using Configs;
     using GTA;
     using HealthFeature;
+    using InventoryFeature;
     using Scellecs.Morpeh;
     using Services;
     using Utils;
@@ -21,6 +22,7 @@ namespace GunshotWound2 {
         public readonly PedStateService pedStateService;
         public readonly ModelCheckerService modelChecker;
         public readonly PauseService pauseService;
+        public readonly ItemRegistry itemRegistry;
 
         public readonly WorldService worldService;
         public readonly MainConfig mainConfig;
@@ -48,6 +50,7 @@ namespace GunshotWound2 {
             pedStateService = new PedStateService(notifier, mainConfig, localeConfig);
             modelChecker = new ModelCheckerService();
             pauseService = new PauseService(notifier, localeConfig, this.logger);
+            itemRegistry = new ItemRegistry();
 
             playerEntity = null;
         }
