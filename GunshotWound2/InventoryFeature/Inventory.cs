@@ -28,6 +28,23 @@ namespace GunshotWound2.InventoryFeature {
             return inventory.AmountOf(itemTemplate) > 0;
         }
 
+        public static bool TryAdd(this ref Inventory inventory, ItemTemplate itemTemplate, int amount) {
+            if (!itemTemplate.IsValid || amount < 1) {
+                return false;
+            }
+
+            for (var i = 0; i < inventory.items.Count; i++) {
+                (ItemTemplate template, int count) = inventory.items[i];
+                if (itemTemplate.Equals(template)) {
+                    inventory.items[i] = (template, count + amount);
+                    return true;
+                }
+            }
+
+            inventory.items.Add((itemTemplate, amount));
+            return true;
+        }
+
         public static bool Consume(this ref Inventory inventory, ItemTemplate itemTemplate, int amount = 1) {
             for (int i = inventory.items.Count - 1; i >= 0; i--) {
                 (ItemTemplate template, int count) = inventory.items[i];

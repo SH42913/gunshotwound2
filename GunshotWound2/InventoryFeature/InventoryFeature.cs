@@ -15,11 +15,17 @@ namespace GunshotWound2.InventoryFeature {
 #endif
         }
 
-        public static ItemTemplate GetTemplateByKey(string key) {
+        public static bool TryGetTemplate(string key, out ItemTemplate template) {
             switch (key) {
-                case BandageItem.KEY:     return BandageItem.template;
-                case PainkillersItem.KEY: return PainkillersItem.template;
-                default:                  return default;
+                case BandageItem.KEY:
+                    template = BandageItem.template;
+                    return true;
+                case PainkillersItem.KEY:
+                    template = PainkillersItem.template;
+                    return true;
+                default:
+                    template = default;
+                    return false;
             }
         }
     }

@@ -41,8 +41,7 @@ namespace GunshotWound2.InventoryFeature {
 
                 bool isPlayer = convertedPed.isPlayer;
                 foreach ((string key, int count) in request.items) {
-                    ItemTemplate item = InventoryFeature.GetTemplateByKey(key);
-                    if (!item.IsValid) {
+                    if (!InventoryFeature.TryGetTemplate(key, out ItemTemplate item)) {
                         sharedData.logger.WriteError($"There's no item template with key {key}");
                         continue;
                     }
@@ -59,30 +58,17 @@ namespace GunshotWound2.InventoryFeature {
         void IDisposable.Dispose() { }
 
         private bool TryAddItem(ref Inventory inventory, ItemTemplate item, int count) {
-            if (!item.IsValid || count < 1) {
+            if (!inventory.TryAdd(item, count)) {
                 return false;
             }
 
-            AddItemToInventory(ref inventory, item, count);
-            int totalAmount = inventory.AmountOf(item);
 #if DEBUG
+            int totalAmount = inventory.AmountOf(item);
             sharedData.logger.WriteInfo($"Added {count} of {item.key} to "
                                         + $"Inventory of {inventory.modelHash}, "
                                         + $"total count = {totalAmount}");
 #endif
             return true;
-        }
-
-        private static void AddItemToInventory(ref Inventory inventory, ItemTemplate newItemTemplate, int count) {
-            for (var i = 0; i < inventory.items.Count; i++) {
-                (ItemTemplate template, int inventoryCount) = inventory.items[i];
-                if (newItemTemplate.Equals(template)) {
-                    inventory.items[i] = (template, inventoryCount + count);
-                    return;
-                }
-            }
-
-            inventory.items.Add((newItemTemplate, count));
         }
     }
 }
