@@ -1,9 +1,12 @@
 #define DEBUG_EVERY_FRAME
 namespace GunshotWound2.HealthFeature {
+    using System.Collections.Generic;
     using Configs;
     using GTA;
     using GTA.Math;
+    using PedsFeature;
     using Scellecs.Morpeh;
+    using Utils;
     using WoundFeature;
 
     public sealed class BleedingFxSystem : ILateSystem {
@@ -62,7 +65,15 @@ namespace GunshotWound2.HealthFeature {
                     localHitNormal = Vector3.RandomXY();
                 }
 
-                PedBone damagedBone = woundData.damagedBone;
+                PedBone damagedBone = hasWoundData ? woundData.damagedBone : GetFallbackBone(bleeding);
+                if (damagedBone == null || !damagedBone.IsValid) {
+#if DEBUG
+                    sharedData.logger.WriteError($"No valid bone for bleeding FX at {entity.ID}");
+#endif
+                    bleedFxStash.Add(entity).particles = null;
+                    continue;
+                }
+
                 Quaternion boneQuaternion = damagedBone.Quaternion;
                 Quaternion boneQuaternionInv = Quaternion.Invert(boneQuaternion);
                 Quaternion fromToQuaternion = boneQuaternion * Quaternion.LookRotation(boneQuaternionInv * localHitNormal);
@@ -71,6 +82,24 @@ namespace GunshotWound2.HealthFeature {
                 float severity = hasWoundData ? woundData.totalBleed : bleeding.severity;
                 bleedFxStash.Add(entity).particles = SpawnParticles(severity, bleeding, damagedBone, localHitPos, localRotation);
             }
+        }
+
+        private PedBone GetFallbackBone(in Bleeding bleeding) {
+            if (bleeding.target == null || bleeding.target.IsDisposed()) {
+                return null;
+            }
+
+            ref ConvertedPed convertedPed = ref bleeding.target.GetComponent<ConvertedPed>(out bool hasPed);
+            if (!hasPed || !convertedPed.thisPed.IsValid()) {
+                return null;
+            }
+
+            HashSet<int> bones = bleeding.bodyPart.Bones;
+            Bone boneTag = bones != null && bones.Count > 0
+                    ? (Bone)sharedData.random.NextFromCollection(bones)
+                    : Bone.SkelSpine2;
+
+            return convertedPed.thisPed.Bones[boneTag];
         }
 
         private bool TryGetFromWoundData(in WoundData woundData,
