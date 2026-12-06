@@ -39,6 +39,12 @@ namespace GunshotWound2.PedsFeature {
                 ped.DecisionMaker = new DecisionMaker(DecisionMakerTypeHash.Empty);
                 ped.SetConfigFlag(PedConfigFlagToggles.DontActivateRagdollFromBulletImpact, true);
             });
+
+            sharedData.cheatListener.Register("GSW_HEAL_CLOSEST", () => {
+                if (sharedData.TryGetClosestPedEntity(out Ped closestPed, out _)) {
+                    closestPed.Health = closestPed.MaxHealth;
+                }
+            });
         }
 
         public static void CheckClosestPed(SharedData sharedData) {
