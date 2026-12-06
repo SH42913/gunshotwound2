@@ -126,7 +126,7 @@ namespace UnityEngine {
     public sealed class GameObject : Object { }
 
     public static class Time {
-        public static int frameCount;
+        public static int frameCount = 1;
     }
 #endif
 }

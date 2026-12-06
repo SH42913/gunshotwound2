@@ -35,7 +35,7 @@ Unity `.meta` files are not kept in `Morpeh/`.
 | Item | Detail |
 |------|--------|
 | Registration | `EventWorldPlugin` static ctor calls `AddWorldPlugin`; `WorldExtensions.Initialize` runs `RuntimeHelpers.RunClassConstructor(typeof(EventWorldPlugin))` when `!MORPEH_UNITY` (no `RuntimeInitializeOnLoadMethod` stubs in `Morpeh.cs`) |
-| `Request` DEBUG checks | `UnityEngine.Time.frameCount` stub in `Morpeh.cs`; incremented at the start of each `World.Update` when `!MORPEH_UNITY` |
+| `Request` DEBUG checks | `UnityEngine.Time.frameCount` stub in `Morpeh.cs` (starts at 1); incremented at the end of each `World.CleanupUpdate` when `!MORPEH_UNITY`, so requests published between ticks (hotkeys, menu, cheats) count as the next frame and don't trigger the "already consumed" error |
 | Tick pipeline | GunshotWound2 registers `commonSystems` via `AddSystemsGroup`, then `ecsWorld.Update(0)` in the script ctor (while the group is still empty) so groups leave `newSystemsGroups` before gameplay; frame loop uses `ecsWorld.Update` / `LateUpdate` / `CleanupUpdate` (plugin groups, including `ProcessEventsSystem`, run after ordered world groups in each phase) |
 
 ---

@@ -197,10 +197,6 @@ namespace Scellecs.Morpeh {
         public static void Update(this World world, float deltaTime) {
             world.ThreadSafetyCheck();
 
-#if !MORPEH_UNITY
-            Time.frameCount++;
-#endif
-
             var newSysGroup = world.newSystemsGroups;
 
             for (var i = 0; i < newSysGroup.Count; i++) {
@@ -313,6 +309,10 @@ namespace Scellecs.Morpeh {
 
             world.metrics = m;
             m = default;
+
+#if !MORPEH_UNITY
+            Time.frameCount++;
+#endif
         }
 
         [PublicAPI]
