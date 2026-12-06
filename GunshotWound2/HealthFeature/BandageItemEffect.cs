@@ -1,5 +1,6 @@
 namespace GunshotWound2.HealthFeature {
     using System.Xml.Linq;
+    using Configs;
     using GTA;
     using InventoryFeature;
     using PedsFeature;
@@ -28,17 +29,9 @@ namespace GunshotWound2.HealthFeature {
 
         public bool CanUse(in ItemUseContext context, out string message) {
             ref Health health = ref context.target.GetComponent<Health>(out bool hasHealth);
-            if (!hasHealth || health.bleedingToBandage.IsNullOrDisposed()) {
-#if DEBUG
-                string targetName = context.target.GetComponent<ConvertedPed>().name;
-                context.sharedData.logger.WriteInfo($"There's no bleeding to bandage at {targetName}");
-#endif
-                message = context.isInProgress ? context.sharedData.localeConfig.BandageFailed : null;
-                return false;
-            }
-
-            if (health.isDead) {
-                message = context.sharedData.localeConfig.BandageFailed;
+            if (!hasHealth || health.isDead || health.bleedingToBandage.IsNullOrDisposed()) {
+                LocaleConfig locale = context.sharedData.localeConfig;
+                message = context.isInProgress ? locale.BandageFailed : locale.NoBleedingToBandage;
                 return false;
             }
 

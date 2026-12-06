@@ -71,6 +71,7 @@ namespace GunshotWound2.Configs {
         public string YouTryToUsePainkillers;
         public string BandageFailed;
         public string BandageSuccess;
+        public string NoBleedingToBandage;
 
         public string ArmorDestroyed;
         public string DeathReason;
@@ -113,6 +114,11 @@ namespace GunshotWound2.Configs {
         public string MenuExamineSelf;
         public string MenuExamineClosest;
         public string MenuNoClosestPed;
+        public string MenuInventory;
+        public string MenuInventoryDescription;
+        public string MenuItemUseSelf;
+        public string MenuItemUseClosest;
+        public string MenuItemCantUse;
         public string MenuHelmet;
         public string MenuHelmetDescription;
         public string MenuHelmetRemoveDescription;

@@ -142,7 +142,8 @@ These are the **default** hotkeys (they are defined in `Configs/KeyBinds.xml` an
 - **F5** – Open / close the GSW2 menu.
     - **Gamepad:** hold **LB** and press **D-pad Right**.
     - In the menu you can see whether GSW2 is working or paused and toggle the pause, examine yourself or the closest
-      ped, get / remove a helmet, give up (same as **Delete**, with confirmation), change settings and activate cheats.
+      ped, check your inventory and use items on yourself or the closest ped, get / remove a helmet, give up (same as
+      **Delete**, with confirmation), change settings and activate cheats.
   - **Settings:** language, notification categories, help tips, hit and weapon detection notifications, screen
     effects. Changes apply immediately and are saved to `Configs/Notifications.xml` and `Configs/Player.xml`.
     - The menu, **End** and **F5** also work while GSW2 is paused; the other hotkeys don't.

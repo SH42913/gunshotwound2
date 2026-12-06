@@ -59,6 +59,7 @@ YouTryToBandage,Trying to bandage {0}...,Вы пытаетесь наложит�
 YouTryToUsePainkillers,Trying to use painkillers...,Вы пытаетесь использовать обезболивающие,Versuche Schmerztabletten zu nehmen...,,Próbujesz użyć leków przeciwbólowych,,Tentando usar analgésicos...,Intento tomar analgésicos...,Försöker använda smärtstillande medel...,鎮痛剤を服用する,嘗試服用止痛藥,尝试服用止痛药,,Yrität käyttää särkylääkkeitä
 BandageFailed,Bandaging interrupted. Stand still to apply!,Перевязка не удалась. Нужно стоять без движения!,Verbinden schlug fehl. Du must stillstehen zum verbinden!,Vous n'avez pas réussi à vous mettre un bandage. Vous ne devez pas bouger pour appliquer un bandage !,Bandażowanie nie udało się. Podczas nakładania opatrunku nie ruszaj się!,붕대 감기가 실패했다 붕대를 감을때 까지 서있어야 한다,Não conseguiu se enfaixar. Você precisa ficar parado para se enfaixar!,La curación ha fallado. ¡Necesitas estar quieto para vendarte!,Bandaget avbrutet. Stå stilla för att applicera!,包帯が中断されました。包帯を続行するには静止してください,包紮被中斷。保持靜止以繼續包紮,包扎被中断。保持静止以继续包扎,Bandaging has failed. You need to stand still to apply a bandage!,Sitominen epäonnistui. Pysy paikalla sitoaksesi!
 BandageSuccess,Applied a bandage to {0},Вы наложили бинт на {0},Du hast {0} verbunden,Vous avez appliqué un bandage à {0},Założyłeś bandaż na {0},당신은 {0} 에 붕대를 감았다,Você conseguiu enfaixar seu/sua {0},Has aplicado una venda a {0},Applicerade ett bandage på {0},包帯を使用して負傷状態: {0} が改善した,使用繃帶改善了傷情：{0},使用绷带改善了伤情：{0},You applied a bandage to {0},Asetit siteen ruumiinosaan {0}
+NoBleedingToBandage,No bleeding to bandage,Нет кровотечений для перевязки,,,,,,,,,,,,
 ArmorDestroyed,Your armor falls apart,Ваш бронежилет развалился на куски,Deine Rüstung ist kaputt,Votre blindage tombe en morceaux,Twój pancerz został zniszczony,당신의 갑옷이 떨어졌다,Sua armadura quebrou!,Tu chaleco se desprende,Din rustning faller isär,防具が損傷した,你的護甲損壞,你的护甲损坏,Your armor falls apart,Panssarisi hajoaa 
 DeathReason,Death reason,Причина смерти,Todesursache,,Powód śmierci,,Causa da morte,Causa de la muerte,Dödsanledning,死因,死亡原因,死亡原因,,Kuolinsyy
 BleedingReason,Bleeding,Кровотечение,Blutung,,Powód krwotoku,,Sangramento,Sangrado,Blödning,出血,出血,出血,,Verenvuoto
@@ -179,6 +180,11 @@ MenuExamineDescription,Check wounds and health,Проверить раны и з
 MenuExamineSelf,Examine yourself,Осмотреть себя,,,,,,,,,,,,
 MenuExamineClosest,Examine closest ped,Осмотреть ближайшего,,,,,,,,,,,,
 MenuNoClosestPed,There is no one nearby,Рядом никого нет,,,,,,,,,,,,
+MenuInventory,Inventory,Инвентарь,,,,,,,,,,,,
+MenuInventoryDescription,Check and use your items,Посмотреть и использовать предметы,,,,,,,,,,,,
+MenuItemUseSelf,Use on yourself,Использовать на себе,,,,,,,,,,,,
+MenuItemUseClosest,Use on closest ped,Использовать на ближайшем,,,,,,,,,,,,
+MenuItemCantUse,Nothing to use it on right now,Сейчас не на что использовать,,,,,,,,,,,,
 MenuHelmet,Helmet,Шлем,,,,,,,,,,,,
 MenuHelmetDescription,Buy and put on a motorbike helmet. Price: ${0},Купить и надеть мотоциклетный шлем. Цена: ${0},,,,,,,,,,,,
 MenuHelmetRemoveDescription,Take off the helmet,Снять шлем,,,,,,,,,,,,

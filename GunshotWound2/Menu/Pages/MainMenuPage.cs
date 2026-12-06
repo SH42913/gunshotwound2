@@ -13,6 +13,7 @@ namespace GunshotWound2.Menu.Pages {
 
             statusItem = AddButton(locale.MenuModStatus, sharedData.pauseService.TogglePause, locale.MenuModStatusDescription);
             AddPage(new ExaminePage(sharedData));
+            AddPage(new InventoryPage(sharedData));
             helmetItem = AddButton(locale.MenuHelmet, ToggleHelmet, availableOnPause: false);
             AddPage(new GiveUpPage(sharedData));
             AddPage(new SettingsPage(sharedData));

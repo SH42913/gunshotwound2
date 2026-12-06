@@ -192,7 +192,10 @@ The XML format for content creators is described in `CONTENT_README.md`.
   QTE).
 - **`IItemEffect`** – only the item-specific part:
     - `Validate(itemName, logger)` – check parameters read from XML.
-    - `CanUse(context, out message)` – called on start and on finish (`context.isInProgress`).
+  - `CanUse(context, out message)` – called on start and on finish (`context.isInProgress`). Must not change state
+    or log: the menu calls it on every refresh to disable `ItemPage` buttons. On a failed start
+    (`isInProgress: false`) `message` should explain the reason to the player: it's shown both as the error
+    notification and as the description of the disabled menu button.
     - `OnStart(context)` – returns the start message.
     - `ApplyEffect(context, out successMessage)` – called after the item is consumed.
 - **Item keys used by code** (hotkeys, help tips, QTE, medkit GPS) are in `ItemKeys`. Hotkeys are registered by the
@@ -273,4 +276,14 @@ plus fields in `LocaleConfig`.
 **Cheats page:** `CheatsPage` is built once in its constructor from `CheatListener.Cheats` (button label = cheat code,
 activation via `CheatListener.Activate`), so every cheat registered with `cheatListener.Register(...)` before the menu
 is created appears in the menu automatically — in a Debug build including the `#if DEBUG` ones.
+
+**Inventory page:** `InventoryPage` (unavailable on pause) creates one submenu row per template of
+`ItemRegistry.Templates`, so the rows are fixed and `Refresh()` only updates them: `Title` is the count via
+`ItemTemplate.GetPluralTranslation`, a row with 0 items is disabled, `AltTitle` shows the progress of
+`CurrentlyUsingItem` if the player is using this item. Each row opens an `ItemPage` with "use on yourself" and "use on
+closest ped" buttons that call `UseItemByKey`, like the hotkeys. `ItemPage` disables a button when there are no items,
+the hands are busy (`HandsAreBusy`), there is no closest ped (`MenuNoClosestPed`) or `IItemEffect.CanUse` with
+`isInProgress: false` fails for the target (its `message`, or `MenuItemCantUse` if it's empty). The rest of the checks
+(`IsAbleToInteract`: standing still, the same vehicle) and the messages stay in `InventoryUseSystem`. A new item in
+`Inventory.xml` appears in the menu automatically.
 
