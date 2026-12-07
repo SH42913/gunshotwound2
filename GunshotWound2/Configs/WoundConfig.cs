@@ -2,6 +2,7 @@
 
 namespace GunshotWound2.Configs {
     using System.Collections.Generic;
+    using System.Globalization;
     using System.Linq;
     using System.Xml.Linq;
     using GTA;
@@ -93,7 +94,7 @@ namespace GunshotWound2.Configs {
         public bool RagdollOnPainfulWound;
         public float PainfulWoundPercent;
         public bool UseCustomUnconsciousBehaviour;
-        public float DelayedPainSpeed;
+        public float StressAnalgesiaFadeTime;
 
         public int TakedownRagdollDurationMs;
         public DBPContainer TakedownMults;
@@ -116,7 +117,7 @@ namespace GunshotWound2.Configs {
             RagdollOnPainfulWound = root.Element(nameof(RagdollOnPainfulWound)).GetBool();
             PainfulWoundPercent = root.Element(nameof(PainfulWoundPercent)).GetFloat();
             UseCustomUnconsciousBehaviour = root.Element(nameof(UseCustomUnconsciousBehaviour)).GetBool();
-            DelayedPainSpeed = root.Element(nameof(DelayedPainSpeed)).GetFloat();
+            StressAnalgesiaFadeTime = root.Element("StressAnalgesia").GetFloat("FadeTime", defaultValue: 30f);
 
             XElement itemsNode = root.Element(nameof(Wounds))!;
             Wounds = itemsNode.Elements(nameof(Wound)).Select(x => new Wound(x)).ToDictionary(x => x.Key);
@@ -142,7 +143,11 @@ namespace GunshotWound2.Configs {
             BloodPoolParticles = bloodPoolsNode.Elements(particle).Select(x => new BloodPoolData(x)).ToArray();
         }
 
-        public void Validate(MainConfig mainConfig, ILogger logger) { }
+        public void Validate(MainConfig mainConfig, ILogger logger) {
+            if (StressAnalgesiaFadeTime < 0f) {
+                logger.WriteError("StressAnalgesia FadeTime must be not less than 0");
+            }
+        }
 
         public static int ConvertHealthFromNative(int health) {
             return health - HEALTH_CORRECTION;
@@ -156,7 +161,8 @@ namespace GunshotWound2.Configs {
             return $"{nameof(WoundConfig)}:\n"
                    + $"Mults: {GlobalMultipliers.ToString()}\n"
                    + $"Deviations: {GlobalDeviations.ToString()}\n"
-                   + $"{nameof(RagdollOnPainfulWound)}: {RagdollOnPainfulWound.ToString()}";
+                   + $"{nameof(RagdollOnPainfulWound)}: {RagdollOnPainfulWound.ToString()}\n"
+                   + $"StressAnalgesia fade: {StressAnalgesiaFadeTime.ToString(CultureInfo.InvariantCulture)}";
         }
     }
 }

@@ -6,6 +6,7 @@ namespace GunshotWound2.PainFeature {
         public static void Create(SystemsGroup systemsGroup, SharedData sharedData) {
             systemsGroup.AddSystem(new PainInitSystem(sharedData));
             systemsGroup.AddSystem(new PainGeneratingSystem(sharedData));
+            systemsGroup.AddSystem(new AnalgesiaSystem(sharedData));
             systemsGroup.AddSystem(new PainChangeSystem(sharedData));
 
             sharedData.inputListener.RegisterHotkey(sharedData.mainConfig.PainkillersSelfKey, () => PainkillersSelf(sharedData));

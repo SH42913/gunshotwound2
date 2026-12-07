@@ -4,6 +4,7 @@ namespace GunshotWound2.Configs {
     using System;
     using System.Globalization;
     using System.Xml.Linq;
+    using PainFeature;
     using Utils;
 
     [Flags]
@@ -41,8 +42,8 @@ namespace GunshotWound2.Configs {
         public float MinPainShockThreshold;
         public float MaxPainShockThreshold;
         public float MaximalPainRecoverSpeed;
-        public float MinDelayedPainPercent;
-        public float MaxDelayedPainPercent;
+        public float MinStressAnalgesia;
+        public float MaxStressAnalgesia;
 
         public StatusMoveSets MaleStatusMoveSets;
         public StatusMoveSets FemaleStatusMoveSets;
@@ -69,9 +70,9 @@ namespace GunshotWound2.Configs {
             MinPainShockThreshold = painNode.GetFloat("Min");
             MaxPainShockThreshold = painNode.GetFloat("Max");
 
-            XElement delayedPainNode = root.Element("DelayedPainPercent");
-            MinDelayedPainPercent = delayedPainNode.GetFloat("Min", defaultValue: PlayerConfig.DEFAULT_DELAYED_PAIN_PERCENT);
-            MaxDelayedPainPercent = delayedPainNode.GetFloat("Max", defaultValue: PlayerConfig.DEFAULT_DELAYED_PAIN_PERCENT);
+            XElement stressAnalgesiaNode = root.Element("StressAnalgesia");
+            MinStressAnalgesia = stressAnalgesiaNode.GetFloat("Min", defaultValue: Pain.DEFAULT_STRESS_ANALGESIA);
+            MaxStressAnalgesia = stressAnalgesiaNode.GetFloat("Max", defaultValue: Pain.DEFAULT_STRESS_ANALGESIA);
 
             XElement accuracyNode = root.Element("CustomAccuracy");
             MinAccuracy = accuracyNode.GetInt("Min");
@@ -122,8 +123,13 @@ namespace GunshotWound2.Configs {
         }
 
         public void Validate(MainConfig mainConfig, ILogger logger) {
-            if (MinDelayedPainPercent > MaxDelayedPainPercent) {
-                logger.WriteError("DelayedPainPercent has Min greater than Max");
+            if (MinStressAnalgesia > MaxStressAnalgesia) {
+                logger.WriteError("StressAnalgesia has Min greater than Max");
+            }
+
+            if (MinStressAnalgesia < 0f || MaxStressAnalgesia > Pain.MAX_STRESS_ANALGESIA) {
+                string max = Pain.MAX_STRESS_ANALGESIA.ToString(CultureInfo.InvariantCulture);
+                logger.WriteError($"StressAnalgesia Min and Max must be between 0 and {max}");
             }
         }
 
@@ -132,7 +138,7 @@ namespace GunshotWound2.Configs {
                    + $"BleedStop: {MaximalBleedStopSpeed.ToString(CultureInfo.InvariantCulture)}\n"
                    + $"StartHealth: {MinStartHealth.ToString()} - {MaxStartHealth.ToString()}\n"
                    + $"MaximalPain: {MinPainShockThreshold.ToString(CultureInfo.InvariantCulture)}-{MaxPainShockThreshold.ToString(CultureInfo.InvariantCulture)}\n"
-                   + $"DelayedPain: {MinDelayedPainPercent.ToString(CultureInfo.InvariantCulture)}-{MaxDelayedPainPercent.ToString(CultureInfo.InvariantCulture)}\n"
+                   + $"StressAnalgesia: {MinStressAnalgesia.ToString(CultureInfo.InvariantCulture)}-{MaxStressAnalgesia.ToString(CultureInfo.InvariantCulture)}\n"
                    + $"Accuracy: {MinAccuracy.ToString()} - {MaxAccuracy.ToString()}\n"
                    + $"ShootRate: {MinShootRate.ToString()} - {MaxShootRate.ToString()}\n"
                    + $"PainRecoverSpeed: {MaximalPainRecoverSpeed.ToString(CultureInfo.InvariantCulture)}";

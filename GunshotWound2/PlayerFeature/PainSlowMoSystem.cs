@@ -32,7 +32,7 @@ namespace GunshotWound2.PlayerFeature {
                 return;
             }
 
-            float painPercent = pain.Percent();
+            float painPercent = pain.PerceivedPercent();
             float adjustable = 1f - painSlowMo;
             Game.TimeScale = painPercent <= 1f ? 1f - adjustable * painPercent : 1f;
         }

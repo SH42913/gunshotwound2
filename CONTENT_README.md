@@ -63,8 +63,9 @@ If GSW2 stops working after an edit, restore your backup and re‑apply changes 
 - `UseScreenEffects`: Enable/disable PostFX (screen effects) for immersion. Can also be toggled in the GSW2 menu
   (**Settings**).
 - `PainShockThreshold`: Pain value at which you fall unconscious.
-- `DelayedPainPercent`: Share of wound pain that is delayed by adrenaline (e.g. `0.65` = 65%). It returns gradually with
-  `DelayedPainSpeed` from `Wounds.xml`.
+- `StressAnalgesia`: Adrenaline pain masking after an injury (`0`–`0.9`, e.g. `0.55` = you feel only 45% of the real
+  pain). Every wound or trauma restores it to full strength, then it fades out (`StressAnalgesia` in
+  `Wounds.xml`). When it fades, the real pain comes back and can cause pain shock.
 - `PainRecoverySpeed`, `BleedHealSpeed`, `SelfHealingRate`: Speeds for pain relief, natural wound closure and passive healing.
 - `HelmetCost`: Money required to buy a helmet via the hotkey (see KeyBinds).
 - `RampagePainMult`: Pain multiplier while in GTA’s Rampage mode.
@@ -102,8 +103,8 @@ After editing, save the file and restart GTA V to ensure changes are applied cle
 - `ClosestPedRange`: Distance (in meters) used for “closest ped” actions (bandage, check, etc.).
 - `Targets`: Relationship flags (`COMPANION`, `RESPECT`, `LIKE`, `PEDESTRIAN`, `NEUTRAL`, `DISLIKE`, `HATE`) controlling which peds GSW2 affects.
 - `PainShockThreshold`: Range of pain threshold for peds.
-- `DelayedPainPercent`: `Min`/`Max` range of the delayed (adrenaline) pain share. Every ped gets its own constant value
-  in this range, so some peds react to wounds faster and some slower.
+- `StressAnalgesia`: `Min`/`Max` range of adrenaline pain masking (`0`–`0.9`). Every ped gets its own constant value
+  in this range, so some peds keep fighting with wounds and some fall quickly.
 - `CustomHealth`, `CustomAccuracy`, `CustomShootRate`:
   - Set `Min`/`Max` to `-1` to keep GTA’s default values.
   - Otherwise, peds get random values within the configured range.
@@ -274,9 +275,10 @@ durability cap by itself—hits still subtract `ArmorDamage` from the ped’s ar
   - Defines wound behavior for heavy melee takedowns (ragdoll duration and multipliers).
 - `UseCustomUnconsciousBehaviour`:
   - When `TRUE`, peds use varied unconscious animations instead of simple ragdoll.
-- `DelayedPainSpeed`:
-  - How fast delayed (adrenaline) pain returns. The delayed share itself is `DelayedPainPercent` in `Player.xml` and
-    `Peds.xml`.
+- `<StressAnalgesia FadeTime=""/>`:
+  - Timing of adrenaline pain masking. Every wound restores it to full strength, then it fades out linearly over
+    `FadeTime` seconds (default `30`). The more the real pain exceeds the threshold, the sooner pain shock comes. The
+    strength itself is `StressAnalgesia` in `Player.xml` and `Peds.xml`.
 - `PainfulWoundPercent`, `RagdollOnPainfulWound`:
   - Determine when a wound is considered painful enough to trigger short ragdoll.
 
@@ -352,11 +354,16 @@ Avoid renaming `Key` values unless you update every reference in `BodyParts.xml`
     - `Type="Bandages"`: bandages the most severe bleeding of the target (internal bleeding from traumas can't be
       bandaged).
       - `SeverityMult`: Bleeding severity multiplier (`0`–`1`, default `0.5`).
-    - `Type="Painkillers"`: reduces pain over time.
-      - `Rate`: Pain points removed per second (not less than `0`, default `0.5`).
-      - `Duration`: How long the effect lasts in seconds (greater than `0`, default `90`).
-      - `PainMult`: Multiplier for new pain while the effect lasts (`0`–`1`, default `0.5`). Painkillers soften pain,
-        but don't prevent pain shock. Stun pain is not affected.
+    - `Type="Painkillers"`: masks pain. The real pain from wounds keeps accumulating and recovering as usual, the
+      target only feels part of it. When the effect ends, the masked pain comes back.
+      - `PainReduction`: Share of pain the target doesn't feel (`0`–`0.9`, default `0.5`). Pain shock happens when
+        the real pain exceeds `PainShockThreshold / (1 - PainReduction)`, so painkillers don't protect from heavy
+        wounds.
+      - `Duration`: How long the effect lasts in seconds, including `FadeTime` (greater than `0`, default `90`).
+      - `FadeTime`: During the last seconds of the effect it fades out linearly (`0`–`Duration`, default `10`). If the
+        real pain is above the threshold when it fades, the target falls into pain shock.
+      - `Rate`: Extra pain points removed per second, an optional gameplay bonus (not less than `0`, default `0`).
+      - Stun works under painkillers as usual.
 
 **Hotkeys** from `KeyBinds.xml` use fixed item keys: `BandagesSelfKey`/`BandagesClosestKey` use `Bandages`,
 `PainkillersSelfKey`/`PainkillersClosestKey` (and the painkillers QTE) use `Painkillers`. Don't rename these two keys,

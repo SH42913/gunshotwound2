@@ -70,7 +70,7 @@ namespace GunshotWound2.StatusFeature {
             }
 
             float healthPercent = health.Percent(convertedPed);
-            float painPercent = pain.Percent();
+            float painPercent = pain.PerceivedPercent();
 
             int healthStatusIndex = -1;
             int painStatusIndex = -1;

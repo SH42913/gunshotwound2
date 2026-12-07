@@ -4,10 +4,10 @@ namespace GunshotWound2.PainFeature {
 
     [Serializable]
     public struct PainkillersEffect : IComponent {
-        public float painRecoveryRate;
+        public float painReduction;
+        public float fadeTime;
         public float remainingTime;
-        public float incomingPainMult;
+        public float painRecoveryRate;
         public bool effectIsActive;
-        public bool initialClampDone;
     }
 }

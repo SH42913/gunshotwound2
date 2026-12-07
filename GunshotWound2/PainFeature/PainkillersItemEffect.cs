@@ -1,4 +1,5 @@
 namespace GunshotWound2.PainFeature {
+    using System;
     using System.Xml.Linq;
     using InventoryFeature;
     using Scellecs.Morpeh;
@@ -6,37 +7,46 @@ namespace GunshotWound2.PainFeature {
 
     public sealed class PainkillersItemEffect : IItemEffect {
         public const string TYPE = "Painkillers";
-        private const float DEFAULT_RATE = 0.5f;
+        private const float MAX_PAIN_REDUCTION = 0.9f;
+        private const float DEFAULT_PAIN_REDUCTION = 0.5f;
         private const float DEFAULT_DURATION = 90f;
-        private const float DEFAULT_PAIN_MULT = 0.5f;
+        private const float DEFAULT_FADE_TIME = 10f;
+        private const float DEFAULT_RATE = 0f;
 
-        private readonly float painRecoveryRate;
+        private readonly float painReduction;
         private readonly float duration;
-        private readonly float incomingPainMult;
+        private readonly float fadeTime;
+        private readonly float painRecoveryRate;
 
-        private PainkillersItemEffect(float painRecoveryRate, float duration, float incomingPainMult) {
-            this.painRecoveryRate = painRecoveryRate;
+        private PainkillersItemEffect(float painReduction, float duration, float fadeTime, float painRecoveryRate) {
+            this.painReduction = painReduction;
             this.duration = duration;
-            this.incomingPainMult = incomingPainMult;
+            this.fadeTime = fadeTime;
+            this.painRecoveryRate = painRecoveryRate;
         }
 
         public static IItemEffect FromXml(XElement node) {
-            return new PainkillersItemEffect(painRecoveryRate: node.GetFloat("Rate", defaultValue: DEFAULT_RATE),
+            return new PainkillersItemEffect(painReduction: node.GetFloat("PainReduction", defaultValue: DEFAULT_PAIN_REDUCTION),
                                              duration: node.GetFloat("Duration", defaultValue: DEFAULT_DURATION),
-                                             incomingPainMult: node.GetFloat("PainMult", defaultValue: DEFAULT_PAIN_MULT));
+                                             fadeTime: node.GetFloat("FadeTime", defaultValue: DEFAULT_FADE_TIME),
+                                             painRecoveryRate: node.GetFloat("Rate", defaultValue: DEFAULT_RATE));
         }
 
         public void Validate(string itemName, ILogger logger) {
-            if (painRecoveryRate < 0f) {
-                logger.WriteError($"Item {itemName}: {TYPE} effect must have Rate not less than 0");
+            if (painReduction < 0f || painReduction > MAX_PAIN_REDUCTION) {
+                logger.WriteError($"Item {itemName}: {TYPE} effect must have PainReduction between 0 and {MAX_PAIN_REDUCTION}");
             }
 
             if (duration <= 0f) {
                 logger.WriteError($"Item {itemName}: {TYPE} effect must have Duration greater than 0");
             }
 
-            if (incomingPainMult < 0f || incomingPainMult > 1f) {
-                logger.WriteError($"Item {itemName}: {TYPE} effect must have PainMult between 0 and 1");
+            if (fadeTime < 0f || fadeTime > duration) {
+                logger.WriteError($"Item {itemName}: {TYPE} effect must have FadeTime between 0 and Duration");
+            }
+
+            if (painRecoveryRate < 0f) {
+                logger.WriteError($"Item {itemName}: {TYPE} effect must have Rate not less than 0");
             }
         }
 
@@ -51,10 +61,16 @@ namespace GunshotWound2.PainFeature {
 
         public void ApplyEffect(in ItemUseContext context, out string successMessage) {
             context.target.SetComponent(new PainkillersEffect {
-                painRecoveryRate = painRecoveryRate,
+                painReduction = painReduction,
+                fadeTime = fadeTime,
                 remainingTime = duration,
-                incomingPainMult = incomingPainMult,
+                painRecoveryRate = painRecoveryRate,
             });
+
+            ref Pain pain = ref context.target.GetComponent<Pain>(out bool hasPain);
+            if (hasPain) {
+                pain.amount = Math.Min(pain.amount, pain.max);
+            }
 
             successMessage = context.sharedData.localeConfig.PainkillersSuccess;
         }

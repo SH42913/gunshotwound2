@@ -28,17 +28,17 @@ namespace GunshotWound2.PainFeature {
                 if (convertedPed.isPlayer) {
                     pain.recoveryRate = playerConfig.PainRecoverySpeed;
                     pain.max = playerConfig.PainShockThreshold;
-                    pain.delayedPainPercent = playerConfig.DelayedPainPercent;
+                    pain.stressAnalgesiaMax = playerConfig.StressAnalgesia;
                 } else {
                     float maxRate = pedsConfig.MaximalPainRecoverSpeed;
                     float minRate = 0.5f * maxRate;
                     pain.recoveryRate = sharedData.random.NextFloat(minRate, maxRate);
                     pain.max = sharedData.random.NextFloat(pedsConfig.MinPainShockThreshold, pedsConfig.MaxPainShockThreshold);
 
-                    float delayed = sharedData.random.NextFloat(pedsConfig.MinDelayedPainPercent,
-                                                                pedsConfig.MaxDelayedPainPercent);
+                    float stressAnalgesia = sharedData.random.NextFloat(pedsConfig.MinStressAnalgesia,
+                                                                        pedsConfig.MaxStressAnalgesia);
 
-                    pain.delayedPainPercent = MathHelpers.Clamp(delayed, 0f, 1f);
+                    pain.stressAnalgesiaMax = MathHelpers.Clamp(stressAnalgesia, 0f, Pain.MAX_STRESS_ANALGESIA);
                 }
             }
         }

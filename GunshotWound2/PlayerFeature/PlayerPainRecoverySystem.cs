@@ -37,7 +37,7 @@ namespace GunshotWound2.PlayerFeature {
             ref ConvertedPed convertedPed = ref entity.GetComponent<ConvertedPed>();
             bool hasPainkillers = entity.GetComponent<Inventory>().Has(ItemKeys.PAINKILLERS);
             if (tooMuchPain && hasPainkillers && !convertedPed.hasSpineDamage) {
-                remainingClicks = (int)(pain.Percent() * 10);
+                remainingClicks = (int)(pain.PerceivedPercent() * 10);
 #if DEBUG
                 sharedData.logger.WriteInfo($"Starting pain recovery, remaining clicks = {remainingClicks}");
 #endif

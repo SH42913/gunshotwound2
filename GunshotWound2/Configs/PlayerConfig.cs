@@ -3,11 +3,10 @@
 namespace GunshotWound2.Configs {
     using System.Globalization;
     using System.Xml.Linq;
+    using PainFeature;
     using Utils;
 
     public sealed class PlayerConfig : MainConfig.IConfig {
-        public const float DEFAULT_DELAYED_PAIN_PERCENT = 0.65f;
-
         public bool UseVanillaHealthSystem;
         public bool PoliceCanForgetYou;
         public bool PedsWillIgnoreUnconsciousPlayer;
@@ -19,7 +18,7 @@ namespace GunshotWound2.Configs {
 
         public float PainShockThreshold;
         public float PainRecoverySpeed;
-        public float DelayedPainPercent;
+        public float StressAnalgesia;
         public float BleedHealingSpeed;
         public float PainSlowMo;
         public bool UseScreenEffects;
@@ -35,7 +34,7 @@ namespace GunshotWound2.Configs {
             UseVanillaHealthSystem = root.Element(nameof(UseVanillaHealthSystem)).GetBool();
             PainShockThreshold = root.Element(nameof(PainShockThreshold)).GetFloat();
             PainRecoverySpeed = root.Element(nameof(PainRecoverySpeed)).GetFloat();
-            DelayedPainPercent = root.Element(nameof(DelayedPainPercent)).GetFloat(defaultValue: DEFAULT_DELAYED_PAIN_PERCENT);
+            StressAnalgesia = root.Element(nameof(StressAnalgesia)).GetFloat(defaultValue: Pain.DEFAULT_STRESS_ANALGESIA);
             BleedHealingSpeed = root.Element("BleedHealSpeed").GetFloat() / 1000f;
             PoliceCanForgetYou = root.Element("PoliceCanForget").GetBool();
             PedsWillIgnoreUnconsciousPlayer = root.Element(nameof(PedsWillIgnoreUnconsciousPlayer)).GetBool();
@@ -50,14 +49,19 @@ namespace GunshotWound2.Configs {
             RampagePainMult = root.Element(nameof(RampagePainMult)).GetFloat();
         }
 
-        public void Validate(MainConfig mainConfig, ILogger logger) { }
+        public void Validate(MainConfig mainConfig, ILogger logger) {
+            if (StressAnalgesia < 0f || StressAnalgesia > Pain.MAX_STRESS_ANALGESIA) {
+                string max = Pain.MAX_STRESS_ANALGESIA.ToString(CultureInfo.InvariantCulture);
+                logger.WriteError($"{nameof(StressAnalgesia)} must be between 0 and {max}");
+            }
+        }
 
         public override string ToString() {
             return $"{nameof(PlayerConfig)}:\n"
                    + $"{nameof(MoneyForHelmet)}: {MoneyForHelmet.ToString()}\n"
                    + $"{nameof(PainShockThreshold)}: {PainShockThreshold.ToString(CultureInfo.InvariantCulture)}\n"
                    + $"{nameof(PainRecoverySpeed)}: {PainRecoverySpeed.ToString(CultureInfo.InvariantCulture)}\n"
-                   + $"{nameof(DelayedPainPercent)}: {DelayedPainPercent.ToString(CultureInfo.InvariantCulture)}\n"
+                   + $"{nameof(StressAnalgesia)}: {StressAnalgesia.ToString(CultureInfo.InvariantCulture)}\n"
                    + $"{nameof(BleedHealingSpeed)}: {BleedHealingSpeed.ToString(CultureInfo.InvariantCulture)}\n"
                    + $"{nameof(PainSlowMo)}: {PainSlowMo.ToString(CultureInfo.InvariantCulture)}";
         }

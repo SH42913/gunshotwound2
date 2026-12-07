@@ -36,10 +36,14 @@
     OtherRagdollAnimation - on another ped lying on the ground.
     Effect - what item does, Type selects the behaviour and other attributes are its parameters (default values are shown below):
       Bandages: SeverityMult 0.5 means bleeding severity is halved.
-      Painkillers: Rate 0.5 means 0.5 point of pain will be removed per second.
-        Duration 90 means painkiller effect will work for 90 seconds.
-        PainMult 0.5 means new pain is halved while the effect works. Painkillers don't prevent pain shock:
-        a heavy enough wound can still knock you out. Stun pain is not reduced. -->
+      Painkillers: mask the pain instead of removing it. Wounds keep hurting, but the ped feels less of it.
+        PainReduction 0.5 means the ped feels 50% of the real pain (0-0.9). Pain shock happens when the real pain
+        exceeds PainShockThreshold / (1 - PainReduction), so a heavy enough wound can still knock you out.
+        Duration 90 means painkiller effect will work for 90 seconds, including FadeTime.
+        FadeTime 10 means during the last 10 seconds the effect fades out and the real pain comes back.
+        If it's above the threshold, the ped falls into pain shock.
+        Rate 0 means extra pain points removed per second (optional gameplay bonus).
+        Stun still works under painkillers. -->
     <Items>
         <Item Key="Bandages" PluralKey="Inventory.Bandages.Plural" ProgressKey="BandagingProgress" UseDuration="5">
             <SelfAnimation Dict="move_m@_idles@shake_off" Name="shakeoff_1"/>
@@ -51,7 +55,7 @@
             <SelfAnimation Dict="mp_player_intdrink" Name="loop_bottle"/>
             <OtherAnimation Dict="mp_common" Name="givetake1_b"/>
             <OtherRagdollAnimation Dict="amb@medic@standing@tendtodead@idle_a" Name="idle_c"/>
-            <Effect Type="Painkillers" Rate="0.5" Duration="90" PainMult="0.5"/>
+            <Effect Type="Painkillers" PainReduction="0.5" Duration="90" FadeTime="10" Rate="0"/>
         </Item>
     </Items>
 </InventoryConfig>

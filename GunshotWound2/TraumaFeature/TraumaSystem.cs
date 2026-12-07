@@ -109,7 +109,7 @@ namespace GunshotWound2.TraumaFeature {
             EcsEntity targetEntity = request.target;
             string traumaName = sharedData.localeConfig.GetTranslation(trauma.LocKey);
             targetEntity.GetComponent<Health>().DealDamage(dbp.damage, traumaName);
-            targetEntity.GetComponent<Pain>().diff += dbp.pain;
+            targetEntity.GetComponent<Pain>().AddInjuryPain(dbp.pain);
 
             string reason = sharedData.localeConfig.TraumaType;
             float severity = Math.Max(0.01f, dbp.bleed);

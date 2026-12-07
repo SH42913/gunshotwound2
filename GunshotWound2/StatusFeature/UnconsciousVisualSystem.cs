@@ -319,7 +319,7 @@ namespace GunshotWound2.StatusFeature {
 
             ref Pain pain = ref entity.GetComponent<Pain>();
             ref ConvertedPed convertedPed = ref entity.GetComponent<ConvertedPed>();
-            helper.StrongRollForce = pain.Percent() < 3.0f;
+            helper.StrongRollForce = pain.PerceivedPercent() < 3.0f;
             helper.NumInjuries = numInjuries;
             helper.AttackerPos = convertedPed.lastAggressor.IsValid()
                     ? convertedPed.lastAggressor.Position

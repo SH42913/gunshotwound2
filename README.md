@@ -65,7 +65,9 @@ At a high level, here is what GSW2 does in game:
 
 Medical Treatment:
 - **Bandages:** Essential for stabilization. Applying a bandage reduces the bleeding intensity by 50% and halves the remaining time required for the wound to heal completely.
-- **Painkillers:** High-tier combat utility. They increase the speed of pain recovery, dampen the impact of incoming pain, and provide a critical window where you can **temporarily ignore unconsciousness caused by pain**, keeping you in the fight longer.
+- **Painkillers:** High-tier combat utility. They mask the pain, so you feel only part of it, and provide a critical
+  window where you can **temporarily ignore unconsciousness caused by pain**, keeping you in the fight longer. Your
+  wounds keep hurting: when the effect wears off, the pain comes back, and heavy enough wounds can still knock you out.
 
 Currently, GSW2 focuses on **ped and player weapon damage** and **does not handle vehicle weapons**.
 

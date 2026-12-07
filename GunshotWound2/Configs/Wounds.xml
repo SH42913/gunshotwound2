@@ -13,8 +13,10 @@
     <UseCustomUnconsciousBehaviour Value="TRUE"/>
     <!-- If TRUE - you will see various ped behaviour when they're unconscious, otherwise will be used common ragdoll -->
 
-    <DelayedPainSpeed Value="2.0"/>
-    <!-- 2.0 means 2.0 points of delayed pain will be applied back per one second -->
+    <StressAnalgesia FadeTime="30"/>
+    <!-- Adrenaline pain masking (its strength is StressAnalgesia in Player.xml and Peds.xml).
+    Every wound restores it to full strength, then it fades out linearly over FadeTime seconds.
+    The more the real pain exceeds the threshold, the sooner the ped falls into pain shock. -->
 
     <PainfulWoundPercent Value="0.4"/>
     <!-- Any wound with value more than PainfulWoundPercent * MaxPain will add painful-wound effects -->

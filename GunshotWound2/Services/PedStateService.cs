@@ -216,7 +216,7 @@ namespace GunshotWound2.Services {
             stringBuilder.Append(localeConfig.Pain);
             stringBuilder.Append(": ");
 
-            float painPercent = pain.Percent();
+            float painPercent = pain.PerceivedPercent();
             ShowGauge(painPercent, pain.statusColor);
 
 #if DEBUG
@@ -227,9 +227,9 @@ namespace GunshotWound2.Services {
             if (pain.TooMuchPain()) {
                 Notifier.Color.RED.AppendTo(stringBuilder);
                 stringBuilder.AppendFormat(" ({0} sec)", pain.TimeToRecover().ToString("F1"));
-            } else if (pain.delayedDiff > 0f) {
+            } else if (pain.analgesia > 0f) {
                 Notifier.Color.ORANGE.AppendTo(stringBuilder);
-                stringBuilder.AppendFormat(" (+{0})", pain.DelayedPercent().ToString("P1"));
+                stringBuilder.AppendFormat(" (+{0})", pain.MaskedPercent().ToString("P1"));
             }
 
             stringBuilder.SetDefaultColor();

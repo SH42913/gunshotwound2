@@ -38,86 +38,21 @@ namespace GunshotWound2.PainFeature {
             foreach (EcsEntity entity in pedsWithPain) {
                 ref Pain pain = ref painStash.Get(entity);
                 if (totallyHealedStash.Has(entity)) {
-                    pain.amount = 0f;
-                    pain.diff = 0f;
-                    pain.delayedDiff = 0f;
+                    pain.Reset();
                     continue;
                 }
 
                 ref ConvertedPed convertedPed = ref pedStash.Get(entity);
-                ref PainkillersEffect painkillersEffect = ref painkillersStash.Get(entity, out bool painkillersActive);
                 if (pain.diff > 0f) {
-                    bool skipDelay = pain.dontDelayDiff;
-                    if (painkillersActive && !skipDelay) {
-                        pain.diff *= painkillersEffect.incomingPainMult;
-                    }
-
-                    if (!skipDelay) {
-                        DelayPain(ref pain);
-                    }
-
-                    ApplyPain(entity, ref convertedPed, ref pain);
-                } else if (pain.delayedDiff > 0 && !painkillersActive) {
-                    UpdateDelayedPain(ref pain, deltaTime);
                     ApplyPain(entity, ref convertedPed, ref pain);
                 } else if (pain.HasPain()) {
-                    RecoverPain(ref pain, ref painkillersEffect, deltaTime);
-                }
-
-                if (painkillersActive) {
-                    UpdatePainkillersEffect(entity, convertedPed, ref pain, ref painkillersEffect, deltaTime);
+                    float painkillersRate = painkillersStash.Get(entity, out bool painkillersActive).painRecoveryRate;
+                    RecoverPain(ref pain, painkillersActive ? painkillersRate : 0f, deltaTime);
                 }
             }
         }
 
         void IDisposable.Dispose() { }
-
-        private void DelayPain(ref Pain pain) {
-            if (pain.TooMuchPain()) {
-                return;
-            }
-
-            float diff = pain.diff;
-            if (diff <= 0f && diff < pain.delayedDiff) {
-                return;
-            }
-
-            float toDelay = diff * pain.delayedPainPercent;
-            if (toDelay < 1f) {
-                return;
-            }
-
-            pain.diff -= toDelay;
-            pain.delayedDiff += toDelay;
-
-#if DEBUG && DEBUG_EVERY_FRAME
-            sharedData.logger.WriteInfo($"{toDelay} of pain({diff}) delayed, total:{pain.delayedDiff}");
-#endif
-        }
-
-        private void UpdateDelayedPain(ref Pain pain, float deltaTime) {
-            if (pain.TooMuchPain()) {
-                ApplyAllDelayedPain(ref pain);
-                return;
-            }
-
-            if (pain.delayedDiff <= 0f) {
-                return;
-            }
-
-            float painToApply = sharedData.mainConfig.woundConfig.DelayedPainSpeed * deltaTime;
-            if (painToApply < pain.delayedDiff) {
-                pain.diff += painToApply;
-                pain.delayedDiff -= painToApply;
-            } else {
-                ApplyAllDelayedPain(ref pain);
-            }
-        }
-
-        private static void ApplyAllDelayedPain(ref Pain pain) {
-            pain.diff = pain.delayedDiff;
-            pain.delayedDiff = 0f;
-        }
 
         private void ApplyPain(EcsEntity entity, ref ConvertedPed convertedPed, ref Pain pain) {
 #if DEBUG && DEBUG_EVERY_FRAME
@@ -139,7 +74,7 @@ namespace GunshotWound2.PainFeature {
             pain.diff = 0f;
 
             if (!wasTooMuch && pain.TooMuchPain()) {
-                EnsurePainOverflow(ref pain);
+                pain.EnsurePainOverflow();
             }
 
 #if DEBUG && DEBUG_EVERY_FRAME
@@ -151,41 +86,8 @@ namespace GunshotWound2.PainFeature {
             pain.diff = sharedData.mainConfig.playerConfig.RampagePainMult * pain.diff;
         }
 
-        private static void EnsurePainOverflow(ref Pain pain) {
-            const float ensurePainOverflow = 0.05f;
-            float percent = pain.Percent();
-            if (percent - 1f < ensurePainOverflow) {
-                pain.diff += ensurePainOverflow * pain.max;
-            }
-        }
-
-        private void UpdatePainkillersEffect(EcsEntity entity,
-                                             in ConvertedPed convertedPed,
-                                             ref Pain pain,
-                                             ref PainkillersEffect painkillersEffect,
-                                             float deltaTime) {
-            if (!painkillersEffect.initialClampDone) {
-                pain.amount = Math.Min(pain.amount, pain.max);
-                painkillersEffect.initialClampDone = true;
-            }
-
-            painkillersEffect.remainingTime -= deltaTime;
-            if (painkillersEffect.remainingTime <= 0f) {
-                painkillersStash.Remove(entity);
-#if DEBUG
-                sharedData.logger.WriteInfo($"Painkillers effect has ended at {convertedPed.name}");
-#endif
-                if (convertedPed.isPlayer) {
-                    sharedData.cameraService.SetPainkillersEffect(false);
-                }
-            } else if (convertedPed.isPlayer && !painkillersEffect.effectIsActive) {
-                sharedData.cameraService.SetPainkillersEffect(true);
-                painkillersEffect.effectIsActive = true;
-            }
-        }
-
-        private static void RecoverPain(ref Pain pain, ref PainkillersEffect painkillersEffect, float deltaTime) {
-            pain.amount -= painkillersEffect.painRecoveryRate * deltaTime;
+        private static void RecoverPain(ref Pain pain, float painkillersRate, float deltaTime) {
+            pain.amount -= painkillersRate * deltaTime;
             pain.amount -= pain.recoveryRate * deltaTime;
             pain.amount = Math.Max(pain.amount, 0f);
         }

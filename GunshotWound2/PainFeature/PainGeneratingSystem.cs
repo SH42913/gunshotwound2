@@ -13,7 +13,6 @@ namespace GunshotWound2.PainFeature {
         private Stash<PainGenerator> generatorStash;
         private Stash<ConvertedPed> pedStash;
         private Stash<Pain> painStash;
-        private Stash<PainkillersEffect> painkillersStash;
         private Stash<TotallyHealedEvent> totallyHealedStash;
 
         public EcsWorld World { get; set; }
@@ -28,7 +27,6 @@ namespace GunshotWound2.PainFeature {
             generatorStash = World.GetStash<PainGenerator>();
             pedStash = World.GetStash<ConvertedPed>();
             painStash = World.GetStash<Pain>();
-            painkillersStash = World.GetStash<PainkillersEffect>();
             totallyHealedStash = World.GetStash<TotallyHealedEvent>();
         }
 
@@ -39,10 +37,6 @@ namespace GunshotWound2.PainFeature {
                 EcsEntity target = generator.target;
                 if (totallyHealedStash.Has(target)) {
                     World.RemoveEntity(entity);
-                    continue;
-                }
-
-                if (painkillersStash.Has(target)) {
                     continue;
                 }
 

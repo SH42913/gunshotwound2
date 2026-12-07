@@ -32,9 +32,9 @@
     <PainShockThreshold Min="60.0" Max="120.0"/>
     <!-- Same as for player, but GSWPeds will have random MaximalPain between Min and Max. -->
 
-    <DelayedPainPercent Min="0.35" Max="0.75"/>
+    <StressAnalgesia Min="0.35" Max="0.75"/>
     <!-- Same as for player, but every GSWPed will have its own random value between Min and Max,
-    so some peds react to wounds faster and some slower. -->
+    so some peds keep fighting with wounds and some fall quickly. -->
 
     <CustomHealth Min="-1" Max="-1"/>
     <!-- Peds will have random health between Min and Max.
@@ -52,7 +52,7 @@
     <SelfHealingRate Value="0.015"/>
     <!-- Same as for player -->
 
-    <PainRecoverySpeed Value="1.0"/>
+    <PainRecoverySpeed Value="0.5"/>
     <BleedHealSpeed Value="0.1"/>
     <!-- Same as for player -->
 

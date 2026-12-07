@@ -125,8 +125,12 @@ Re-pack only (needs a fresh `bin\…` output): `msbuild GunshotWound2\GunshotWou
     - `WoundFeature` – interprets hit data into wound entities, using configs + `ArmorChecker` and `WoundData`.
     - `TraumaFeature` – long‑term internal damage (`TraumaSystem` and per‑body‑part `*TraumaEffect` classes).
     - `HealthFeature` – health, bleeding, self‑healing and blood FX (`HealthChangeSystem`, `BleedingSystem`, `BleedingFxSystem`, `BloodPoolFxSystem`, `SelfHealingSystem`, `TotalHealCheckSystem`).
-    - `PainFeature` – pain accumulation and effects (`PainGeneratingSystem`, `PainChangeSystem`,
-      `PainkillersItemEffect` / `PainkillersEffect`).
+    - `PainFeature` – pain accumulation and effects (`PainGeneratingSystem`, `AnalgesiaSystem`, `PainChangeSystem`,
+      `PainkillersItemEffect` / `PainkillersEffect`). `Pain.amount` is the real pain, `Pain.analgesia` masks it:
+      `PerceivedPercent()`/`TooMuchPain()` use the perceived pain `amount * (1 - analgesia)`. `AnalgesiaSystem` runs
+      before `PainChangeSystem` and recalculates `analgesia` every frame from its sources (stress analgesia and
+      painkillers, combined via `CombineAnalgesia`), it also owns the painkillers lifecycle.
+      Wound and trauma pain is added via `Pain.AddInjuryPain`, which also triggers stress analgesia (adrenaline).
     - `StatusFeature` – high‑level ped states (warning / distressed / critical / unconscious) and corresponding visuals.
     - `InventoryFeature` – inventory model and item flow (`Inventory`, `ItemTemplate`, `ItemRegistry`, `AddItemSystem`,
       `InventoryUseSystem`, `UseItemRequest`, `AddItemRequest`), see [Inventory and items](#inventory-and-items).

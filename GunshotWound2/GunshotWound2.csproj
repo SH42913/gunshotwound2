@@ -231,6 +231,7 @@
     <Compile Include="HitDetection\BodyHitSystem.cs" />
     <Compile Include="HitDetection\HitCleanSystem.cs" />
     <Compile Include="HitDetection\HitDetectSystem.cs" />
+    <Compile Include="PainFeature\AnalgesiaSystem.cs"/>
     <Compile Include="PainFeature\PainChangeSystem.cs" />
     <Compile Include="ModInfo.cs"/>
     <Compile Include="SharedData.cs" />

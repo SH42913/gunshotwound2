@@ -135,7 +135,7 @@ namespace GunshotWound2.PlayerFeature {
         }
 
         private bool TryShowPainkillersHelp(ref Pain pain) {
-            if (pain.Percent() > 0.8f) {
+            if (pain.PerceivedPercent() > 0.8f) {
                 string key = WrapKey(MainConfig.PainkillersSelfKey);
                 string message = string.Format(LocaleData.PainkillerHelpMessage, key);
                 ShowHelpTip(message);

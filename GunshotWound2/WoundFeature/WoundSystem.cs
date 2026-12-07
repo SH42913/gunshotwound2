@@ -143,8 +143,8 @@ namespace GunshotWound2.WoundFeature {
             }
 
             ref Pain pain = ref pedEntity.GetComponent<Pain>();
-            pain.diff += sharedData.mainConfig.weaponConfig.StunPainPercent * pain.max - pain.amount;
-            pain.dontDelayDiff = true;
+            float targetAmount = sharedData.mainConfig.weaponConfig.StunPainPercent * pain.max / pain.PerceivedMult();
+            pain.diff += targetAmount - pain.amount;
             convertedPed.thisPed.PlayAmbientSpeech("PAIN_TAZER", SpeechModifier.ForceShouted);
         }
 
@@ -194,7 +194,7 @@ namespace GunshotWound2.WoundFeature {
             }
 
             if (dbp.pain > 0f) {
-                targetEntity.GetComponent<Pain>().diff += dbp.pain;
+                targetEntity.GetComponent<Pain>().AddInjuryPain(dbp.pain);
             }
 
             bool shouldCreateTrauma = ShouldCreateTrauma(wound, hitData);
