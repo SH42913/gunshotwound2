@@ -24,7 +24,7 @@
     If FALSE - player will get legs and arms critical damage instead of permanent ragdoll. -->
 
     <PainSlowMo Value="-1"/>
-    <!-- Adrenaline effect that slowdown time using player's pain.
+    <!-- Slow-mo effect that slows down time based on player's pain.
     0.7 means TimeScale never be less than 70% of default time speed. 
     TimeScale will be calculated as 0.7 + painPercent(pain/maxPain).
     Be carefully, it will disable other SlowMo-mods.

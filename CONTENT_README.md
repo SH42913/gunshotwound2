@@ -57,7 +57,7 @@ If GSW2 stops working after an edit, restore your backup and re‑apply changes 
     `BleedingInHead`, `PenetratingSkullFracture` in `Traumas.xml`), the next qualifying head trauma forces instant
     death (same as default NPC behavior).
 - `RealisticSpineDamage`: Controls whether spine hits cause permanent ragdoll or just limb damage.
-- `PainSlowMo`: Enables **adrenaline slow‑motion** based on pain level.
+- `PainSlowMo`: Enables **pain slow‑motion**: time slows down based on the player's pain level.
   - Negative value (default `-1`) disables this feature.
   - Positive value like `0.7` means time never slows below 70% normal speed.
 - `UseScreenEffects`: Enable/disable PostFX (screen effects) for immersion. Can also be toggled in the GSW2 menu

@@ -221,7 +221,7 @@
     <Compile Include="PedsFeature\JustConvertedEvent.cs" />
     <Compile Include="PedsFeature\PedEffects.cs" />
     <Compile Include="PedsFeature\RagdollSystem.cs" />
-    <Compile Include="PlayerFeature\AdrenalineSystem.cs" />
+    <Compile Include="PlayerFeature\PainSlowMoSystem.cs"/>
     <Compile Include="PlayerFeature\PlayerEffects.cs" />
     <Compile Include="PlayerFeature\PlayerFeature.cs" />
     <Compile Include="Utils\InputListener.cs" />

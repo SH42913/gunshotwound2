@@ -5,11 +5,11 @@ namespace GunshotWound2.PlayerFeature {
     using PedsFeature;
     using Scellecs.Morpeh;
 
-    public sealed class AdrenalineSystem : ILateSystem {
+    public sealed class PainSlowMoSystem : ILateSystem {
         private readonly SharedData sharedData;
         public EcsWorld World { get; set; }
 
-        public AdrenalineSystem(SharedData sharedData) {
+        public PainSlowMoSystem(SharedData sharedData) {
             this.sharedData = sharedData;
         }
 

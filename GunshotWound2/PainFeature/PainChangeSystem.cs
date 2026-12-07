@@ -173,9 +173,11 @@ namespace GunshotWound2.PainFeature {
             if (painkillersEffect.remainingTime <= 0f) {
                 painkillersStash.Remove(entity);
 #if DEBUG
-                sharedData.logger.WriteInfo("Painkillers effect has ended");
+                sharedData.logger.WriteInfo($"Painkillers effect has ended at {convertedPed.name}");
 #endif
-                sharedData.cameraService.SetPainkillersEffect(false);
+                if (convertedPed.isPlayer) {
+                    sharedData.cameraService.SetPainkillersEffect(false);
+                }
             } else if (convertedPed.isPlayer && !painkillersEffect.effectIsActive) {
                 sharedData.cameraService.SetPainkillersEffect(true);
                 painkillersEffect.effectIsActive = true;

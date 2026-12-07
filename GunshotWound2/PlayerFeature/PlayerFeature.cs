@@ -7,7 +7,7 @@ namespace GunshotWound2.PlayerFeature {
     public static class PlayerFeature {
         public static void Create(SystemsGroup systemsGroup, SharedData sharedData) {
             systemsGroup.AddSystem(new PlayerDetectSystem(sharedData));
-            systemsGroup.AddSystem(new AdrenalineSystem(sharedData));
+            systemsGroup.AddSystem(new PainSlowMoSystem(sharedData));
             systemsGroup.AddSystem(new MedkitGpsSystem(sharedData));
             systemsGroup.AddSystem(new PlayerDeathReportSystem(sharedData));
             systemsGroup.AddSystem(new MissionTrackerSystem(sharedData));
