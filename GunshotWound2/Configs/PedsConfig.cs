@@ -4,6 +4,7 @@ namespace GunshotWound2.Configs {
     using System;
     using System.Globalization;
     using System.Xml.Linq;
+    using HealthFeature;
     using PainFeature;
     using Utils;
 
@@ -37,7 +38,7 @@ namespace GunshotWound2.Configs {
         public int MinStartHealth;
         public int MaxStartHealth;
         public float MaximalBleedStopSpeed;
-        public float SelfHealingRate;
+        public SelfHealingSettings SelfHealing;
 
         public float MinPainShockThreshold;
         public float MaxPainShockThreshold;
@@ -84,7 +85,7 @@ namespace GunshotWound2.Configs {
 
             MaximalPainRecoverSpeed = root.Element("PainRecoverySpeed").GetFloat();
             MaximalBleedStopSpeed = root.Element("BleedHealSpeed").GetFloat() / 1000f;
-            SelfHealingRate = root.Element(nameof(SelfHealingRate)).GetFloat();
+            SelfHealing = SelfHealingSettings.FromXElement(root);
 
             MaleStatusMoveSets = StatusMoveSets.FromXElement(root, nameof(MaleStatusMoveSets));
             FemaleStatusMoveSets = StatusMoveSets.FromXElement(root, nameof(FemaleStatusMoveSets));
@@ -131,6 +132,8 @@ namespace GunshotWound2.Configs {
                 string max = Pain.MAX_STRESS_ANALGESIA.ToString(CultureInfo.InvariantCulture);
                 logger.WriteError($"StressAnalgesia Min and Max must be between 0 and {max}");
             }
+
+            SelfHealing.Validate(sectionName, logger);
         }
 
         public override string ToString() {
@@ -141,7 +144,8 @@ namespace GunshotWound2.Configs {
                    + $"StressAnalgesia: {MinStressAnalgesia.ToString(CultureInfo.InvariantCulture)}-{MaxStressAnalgesia.ToString(CultureInfo.InvariantCulture)}\n"
                    + $"Accuracy: {MinAccuracy.ToString()} - {MaxAccuracy.ToString()}\n"
                    + $"ShootRate: {MinShootRate.ToString()} - {MaxShootRate.ToString()}\n"
-                   + $"PainRecoverSpeed: {MaximalPainRecoverSpeed.ToString(CultureInfo.InvariantCulture)}";
+                   + $"PainRecoverSpeed: {MaximalPainRecoverSpeed.ToString(CultureInfo.InvariantCulture)}\n"
+                   + SelfHealing.ToString();
         }
     }
 }

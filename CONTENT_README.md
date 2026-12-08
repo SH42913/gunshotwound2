@@ -66,19 +66,26 @@ If GSW2 stops working after an edit, restore your backup and re‑apply changes 
 - `StressAnalgesia`: Adrenaline pain masking after an injury (`0`–`0.9`, e.g. `0.55` = you feel only 45% of the real
   pain). Every wound or trauma restores it to full strength, then it fades out (`StressAnalgesia` in
   `Wounds.xml`). When it fades, the real pain comes back and can cause pain shock.
-- `PainRecoverySpeed`, `BleedHealSpeed`, `SelfHealingRate`: Speeds for pain relief, natural wound closure and passive healing.
+- `PainRecoverySpeed`, `BleedHealSpeed`: Speeds for pain relief and natural wound closure.
+- `<SelfHealing Rate="" LimitWithTraumas=""/>`:
+  - `Rate`: Speed of passive healing while you have no bleeding. Can't be negative: a negative value logs a warning
+    and falls back to `0`.
+  - `LimitWithTraumas`: While you have any trauma (even without bleeding), self‑healing stops at this share of max
+    health (default `0.5`). `0` blocks self‑healing completely, `1` removes the limit. Values outside `0`–`1` log a
+    warning and fall back to `0.5`.
+  - If the node is missing, self‑healing is disabled and a warning is logged.
 - `HelmetCost`: Money required to buy a helmet via the hotkey (see KeyBinds).
 - `RampagePainMult`: Pain multiplier while in GTA’s Rampage mode.
 
 **Typical tweaks:**
 - Make the game **less punishing**:
-  - Slightly increase `SelfHealingRate` and `BleedHealSpeed`.
+  - Slightly increase `SelfHealing` `Rate` and `BleedHealSpeed`.
   - Increase `PainShockThreshold` so you can withstand more pain before blacking out.
   - Set `UseScreenEffects` to `FALSE` if the visuals are too strong.
 - Make the game **more hardcore**:
   - Set `HeadshotBehaviour` to `InstantDeath` (or `SecondHitDeath` if you only want a follow‑up shot to finish).
   - Lower `PainShockThreshold`.
-  - Reduce `SelfHealingRate` and `BleedHealSpeed`.
+  - Reduce `SelfHealing` `Rate` and `BleedHealSpeed`.
 
 After editing, save the file and restart GTA V to ensure changes are applied cleanly.
 
@@ -108,7 +115,8 @@ After editing, save the file and restart GTA V to ensure changes are applied cle
 - `CustomHealth`, `CustomAccuracy`, `CustomShootRate`:
   - Set `Min`/`Max` to `-1` to keep GTA’s default values.
   - Otherwise, peds get random values within the configured range.
-- `SelfHealingRate`, `PainRecoverySpeed`, `BleedHealSpeed`: Same concepts as player, but for NPCs.
+- `<SelfHealing Rate="" LimitWithTraumas=""/>`, `PainRecoverySpeed`, `BleedHealSpeed`: Same concepts as player, but for
+  NPCs.
 - `MaleStatusMoveSets`, `FemaleStatusMoveSets`: GTA walking animations for warning/distressed/critical states (semicolon‑separated lists).
 
 **Typical tweaks:**
@@ -306,6 +314,12 @@ Here you can globally **rebalance** how dangerous certain wound types are (e.g. 
   - Optional `Effect`: High‑level effect category (`Head`, `Spine`, `Heart`, `Lungs`, `Abdomen`, `Legs`, `Arms`, etc.).
   - Optional `EffectMessage`: Whether a dedicated message is shown (`TRUE`/`FALSE`).
   - Optional `PainRateWhenMoving`, `PainRateWhenRunning`, `PainRateWhenAiming`: Additional pain gained based on activity.
+  - Optional `InternalBleeding` (`TRUE`/`FALSE`, default `FALSE`): How the trauma bleeds.
+    - `TRUE`: internal bleeding. It doesn't stop by itself, can't be bandaged, blocks self‑healing and is removed only
+      by a full heal. In the default config every trauma with `Bleed` above `0` except `NasalFracture` uses it.
+    - `FALSE`: regular bleeding. It slowly stops by itself and can be bandaged; the trauma stays on the list after
+      that.
+    - `Bleed="0"` means the trauma doesn't bleed at all.
 
 **Usage:**
 - `BodyParts.xml` references these trauma keys under `<BluntTraumas>` and `<PenetratingTraumas>`.

@@ -51,8 +51,10 @@
     <BleedHealSpeed Value="0.1"/>
     <!-- How quickly bleeding will heal by itself -->
 
-    <SelfHealingRate Value="0.015"/>
-    <!-- How fast you will heal if you have no bleeding -->
+    <SelfHealing Rate="0.015" LimitWithTraumas="0.5"/>
+    <!-- Rate - how fast you will heal if you have no bleeding.
+    LimitWithTraumas - while you have traumas, self-healing stops at this fraction of max health.
+    0 - self-healing is blocked, 1 - no limit -->
 
     <HelmetCost Value="40"/>
     <!-- 40 means you need $40 to buy a helmet. If you're using a skin changer, you need to set it to 0. -->

@@ -92,6 +92,7 @@
   <ItemGroup>
     <Compile Include="Compat\ShvdnCompat.Enhanced.cs" Condition="'$(ShvdnTarget)' == 'Enhanced'"/>
     <Compile Include="Compat\ShvdnCompat.Nightly.cs" Condition="'$(ShvdnTarget)' == 'Nightly'"/>
+    <Compile Include="HealthFeature\SelfHealingSettings.cs"/>
     <Compile Include="Menu\MenuPage.cs"/>
     <Compile Include="Menu\MenuService.cs"/>
     <Compile Include="Menu\Pages\AboutPage.cs"/>
@@ -159,6 +160,7 @@
     <Compile Include="TraumaFeature\TraumaRequest.cs" />
     <Compile Include="TraumaFeature\Traumas.cs" />
     <Compile Include="TraumaFeature\TraumaFeature.cs" />
+    <Compile Include="TraumaFeature\TraumaInfo.cs"/>
     <Compile Include="TraumaFeature\TraumaSystem.cs" />
     <Compile Include="HealthFeature\BandageItemEffect.cs"/>
     <Compile Include="InventoryFeature\AddItemRequest.cs" />

@@ -8,7 +8,7 @@ namespace GunshotWound2.HealthFeature {
         public string name;
         public string reason;
         public float severity;
-        public bool isTrauma;
+        public bool isInternal;
         public bool bluntDamageReason;
 
         public bool isProcessed;
@@ -21,9 +21,10 @@ namespace GunshotWound2.HealthFeature {
                                                      float severity,
                                                      string name,
                                                      string reason,
-                                                     bool bluntDamageReason) {
-            EcsEntity newEntity = target.world.CreateEntity();
-            newEntity.SetComponent(new Bleeding {
+                                                     bool bluntDamageReason,
+                                                     EcsEntity entity = null) {
+            entity ??= target.world.CreateEntity();
+            entity.SetComponent(new Bleeding {
                 target = target,
                 bodyPart = bodyPart,
                 name = name,
@@ -32,15 +33,15 @@ namespace GunshotWound2.HealthFeature {
                 bluntDamageReason = bluntDamageReason,
             });
 
-            return newEntity;
+            return entity;
         }
 
-        public static void CreateTraumaBleeding(this EcsEntity target,
-                                                in BodyPartConfig.BodyPart bodyPart,
-                                                float severity,
-                                                string name,
-                                                string reason,
-                                                EcsEntity traumaEntity = null) {
+        public static void CreateInternalBleeding(this EcsEntity target,
+                                                  in BodyPartConfig.BodyPart bodyPart,
+                                                  float severity,
+                                                  string name,
+                                                  string reason,
+                                                  EcsEntity traumaEntity = null) {
             traumaEntity ??= target.world.CreateEntity();
             traumaEntity.SetComponent(new Bleeding {
                 target = target,
@@ -48,7 +49,7 @@ namespace GunshotWound2.HealthFeature {
                 name = name,
                 reason = reason,
                 severity = severity,
-                isTrauma = true,
+                isInternal = true,
             });
         }
     }

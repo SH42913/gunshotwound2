@@ -9,6 +9,7 @@ namespace GunshotWound2.PlayerFeature {
     using PainFeature;
     using PedsFeature;
     using Scellecs.Morpeh;
+    using TraumaFeature;
     using Utils;
     using Weighted_Randomizer;
 
@@ -67,7 +68,7 @@ namespace GunshotWound2.PlayerFeature {
                 return;
             }
 
-            if (!hasSpineDamage && !traumaHelpShown && TryShowTraumaHelp(health)) {
+            if (!hasSpineDamage && !traumaHelpShown && TryShowTraumaHelp(playerEntity)) {
                 traumaHelpShown = true;
                 RefreshTimeToNextHelp();
                 return;
@@ -108,19 +109,13 @@ namespace GunshotWound2.PlayerFeature {
             }
         }
 
-        private bool TryShowTraumaHelp(in Health health) {
-            if (!health.HasBleedingWounds()) {
+        private bool TryShowTraumaHelp(EcsEntity playerEntity) {
+            if (!playerEntity.Has<Traumas>()) {
                 return false;
             }
 
-            foreach (EcsEntity entity in health.bleedingWounds) {
-                if (entity.GetComponent<Bleeding>().isTrauma) {
-                    ShowHelpTip(LocaleData.TraumaHelpMessage);
-                    return true;
-                }
-            }
-
-            return false;
+            ShowHelpTip(LocaleData.TraumaHelpMessage);
+            return true;
         }
 
         private bool TryShowBandageHelp(in Health health) {

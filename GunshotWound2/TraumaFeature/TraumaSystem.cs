@@ -1,7 +1,7 @@
 namespace GunshotWound2.TraumaFeature {
-    using System;
     using System.Collections.Generic;
     using Configs;
+    using GTA;
     using HealthFeature;
     using PainFeature;
     using PedsFeature;
@@ -15,9 +15,12 @@ namespace GunshotWound2.TraumaFeature {
 
         private Request<TraumaRequest> traumaRequest;
         private Filter pedsWithTraumas;
+        private Filter traumaEntities;
         private Stash<Traumas> traumasStash;
+        private Stash<TraumaInfo> traumaInfoStash;
         private Stash<ConvertedPed> pedStash;
         private Stash<TotallyHealedEvent> totallyHealedStash;
+        private Stash<Health> healthStash;
 
         public EcsWorld World { get; set; }
 
@@ -38,15 +41,19 @@ namespace GunshotWound2.TraumaFeature {
         public void OnAwake() {
             traumaRequest = World.GetRequest<TraumaRequest>();
             pedsWithTraumas = World.Filter.With<ConvertedPed>().With<Traumas>();
+            traumaEntities = World.Filter.With<TraumaInfo>();
 
             traumasStash = World.GetStash<Traumas>();
+            traumaInfoStash = World.GetStash<TraumaInfo>();
             pedStash = World.GetStash<ConvertedPed>();
             totallyHealedStash = World.GetStash<TotallyHealedEvent>();
+            healthStash = World.GetStash<Health>();
         }
 
         public void OnUpdate(float deltaTime) {
             ProcessRequests();
             UpdateActiveTraumas();
+            RemoveOrphanTraumas();
         }
 
         private void ProcessRequests() {
@@ -74,6 +81,15 @@ namespace GunshotWound2.TraumaFeature {
                     CancelAllTraumaEffects(entity, ref traumas, ref convertedPed);
                 } else {
                     IterateTraumaEffects(entity, ref traumas, ref convertedPed);
+                }
+            }
+        }
+
+        private void RemoveOrphanTraumas() {
+            foreach (EcsEntity entity in traumaEntities) {
+                ref TraumaInfo traumaInfo = ref traumaInfoStash.Get(entity);
+                if (traumaInfo.target.IsNullOrDisposed()) {
+                    World.RemoveEntity(entity);
                 }
             }
         }
@@ -112,13 +128,31 @@ namespace GunshotWound2.TraumaFeature {
             targetEntity.GetComponent<Pain>().AddInjuryPain(dbp.pain);
 
             string reason = sharedData.localeConfig.TraumaType;
-            float severity = Math.Max(0.01f, dbp.bleed);
-            targetEntity.CreateTraumaBleeding(bodyPart, severity, traumaName, reason, traumaEntity);
+            traumaEntity.SetComponent(new TraumaInfo {
+                target = targetEntity,
+                bodyPart = bodyPart,
+                name = traumaName,
+                reason = reason,
+                time = Game.GameTime,
+            });
+
+            bool hasBleed = dbp.bleed > 0f;
+            if (hasBleed) {
+                if (trauma.InternalBleeding) {
+                    targetEntity.CreateInternalBleeding(bodyPart, dbp.bleed, traumaName, reason, traumaEntity);
+                } else {
+                    targetEntity.CreateCommonBleeding(bodyPart, dbp.bleed, traumaName, reason, bluntDamageReason: true,
+                                                      entity: traumaEntity);
+                }
+            }
 
             if (parentEntityExists) {
                 ref WoundData woundData = ref parentEntity.GetComponent<WoundData>(out bool hasWoundData);
                 if (hasWoundData) {
-                    woundData.totalBleed += severity;
+                    if (hasBleed) {
+                        woundData.totalBleed += dbp.bleed;
+                    }
+
                     woundData.totalPain += dbp.pain;
                 }
             }
@@ -211,7 +245,12 @@ namespace GunshotWound2.TraumaFeature {
                 }
             }
 
+            ref Health health = ref healthStash.Get(entity, out bool hasHealth);
             foreach (EcsEntity traumaEntity in traumas.traumas) {
+                if (hasHealth) {
+                    health.DetachBleeding(traumaEntity);
+                }
+
                 if (!traumaEntity.IsNullOrDisposed()) {
                     World.RemoveEntity(traumaEntity);
                 }

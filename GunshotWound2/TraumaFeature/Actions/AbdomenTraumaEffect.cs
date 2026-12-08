@@ -42,7 +42,7 @@ namespace GunshotWound2.TraumaFeature {
                 BodyPartConfig.BodyPart bodyPart = sharedData.mainConfig.bodyPartConfig.GetBodyPartByBone(Bone.SkelSpine1);
                 string name = sharedData.localeConfig.InternalBleeding;
                 string reason = sharedData.localeConfig.TraumaType;
-                entity.CreateTraumaBleeding(bodyPart, 0.5f * BLEEDING_SEVERITY, name, reason);
+                entity.CreateInternalBleeding(bodyPart, 0.5f * BLEEDING_SEVERITY, name, reason);
                 ped.PlayAmbientSpeech("PAIN_RAPIDS", SpeechModifier.InterruptShouted);
                 ShowRunningWarningMessage(convertedPed);
             }

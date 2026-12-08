@@ -1,4 +1,5 @@
 namespace GunshotWound2.Services {
+    using System;
     using System.Collections.Generic;
     using System.Text;
     using Configs;
@@ -25,21 +26,33 @@ namespace GunshotWound2.Services {
                 name = bleeding.name;
                 reason = bleeding.reason;
                 bodyPartLocKey = bleeding.bodyPart.LocKey;
+                time = bleeding.processedTime;
+                isTrauma = false;
 
                 this.toBeBandaged = toBeBandaged;
                 this.color = color;
-
-                time = bleeding.processedTime;
-                isTrauma = bleeding.isTrauma;
             }
 
-            public int CompareTo(in BleedDesc other) {
-                int timeCompare = time.CompareTo(other.time);
-                return timeCompare == 0
-                        ? isTrauma.CompareTo(other.isTrauma)
-                        : timeCompare;
+            public BleedDesc(in TraumaInfo traumaInfo, bool toBeBandaged, Notifier.Color color) {
+                name = traumaInfo.name;
+                reason = traumaInfo.reason;
+                bodyPartLocKey = traumaInfo.bodyPart.LocKey;
+                time = traumaInfo.time;
+                isTrauma = true;
+
+                this.toBeBandaged = toBeBandaged;
+                this.color = color;
+            }
+
+            public static int Compare(BleedDesc x, BleedDesc y) {
+                int traumaCompare = y.isTrauma.CompareTo(x.isTrauma);
+                return traumaCompare == 0
+                        ? x.time.CompareTo(y.time)
+                        : traumaCompare;
             }
         }
+
+        private static readonly Comparison<BleedDesc> BLEED_DESC_COMPARISON = BleedDesc.Compare;
 
         private readonly Notifier notifier;
         private readonly MainConfig mainConfig;
@@ -111,8 +124,7 @@ namespace GunshotWound2.Services {
                 string reason = health.lastDamageReason;
                 if (!string.IsNullOrEmpty(health.lastDamageReason)) {
                     stringBuilder.Append(reason);
-                } else if (!health.mostDangerousBleeding.IsNullOrDisposed()) {
-                    string name = health.mostDangerousBleeding.GetComponent<Bleeding>().name;
+                } else if (TryGetMostDangerousBleeding(health, out string name)) {
                     stringBuilder.AppendFormat("{0} ({1})", localeConfig.BleedingReason, name);
                 } else {
                     stringBuilder.AppendFormat("UNKNOWN");
@@ -133,6 +145,21 @@ namespace GunshotWound2.Services {
             }
 
             stringBuilder.SetDefaultColor();
+        }
+
+        private static bool TryGetMostDangerousBleeding(in Health health, out string name) {
+            name = null;
+            if (health.mostDangerousBleeding.IsNullOrDisposed()) {
+                return false;
+            }
+
+            ref Bleeding bleeding = ref health.mostDangerousBleeding.GetComponent<Bleeding>(out bool hasBleeding);
+            if (!hasBleeding) {
+                return false;
+            }
+
+            name = bleeding.name;
+            return true;
         }
 
         private void ShowStatus(EcsEntity entity, ref ConvertedPed convertedPed, ref Health health) {
@@ -256,7 +283,10 @@ namespace GunshotWound2.Services {
                                         ref ConvertedPed convertedPed,
                                         ref Health health,
                                         ref CurrentlyUsingItem currentlyUsing) {
-            if (!health.HasBleedingWounds()) {
+            bool hasBleedings = health.HasBleedingWounds();
+            ref Traumas traumas = ref pedEntity.GetComponent<Traumas>(out bool hasTraumas);
+            hasTraumas = hasTraumas && traumas.traumas != null && traumas.traumas.Count > 0;
+            if (!hasBleedings && !hasTraumas) {
                 return;
             }
 
@@ -266,19 +296,15 @@ namespace GunshotWound2.Services {
             stringBuilder.Append(localeConfig.Wounds);
             stringBuilder.Append(':');
 
-            foreach (EcsEntity bleedingEntity in health.bleedingWounds) {
-                ref Bleeding bleeding = ref bleedingEntity.GetComponent<Bleeding>();
-                if (bleeding.isProcessed) {
-                    bool isBleedingToBandage = health.bleedingToBandage == bleedingEntity;
-                    Notifier.Color color = bleeding.isTrauma
-                            ? Notifier.Color.RED
-                            : health.GetBleedingColor(convertedPed, bleeding.severity);
-
-                    bleedBuffer.Add(new BleedDesc(bleeding, isBleedingToBandage, color));
-                }
+            if (hasBleedings) {
+                CollectBleedings(ref convertedPed, ref health);
             }
 
-            bleedBuffer.Sort((x, y) => x.CompareTo(y));
+            if (hasTraumas) {
+                CollectTraumas(ref convertedPed, ref health, ref traumas);
+            }
+
+            bleedBuffer.Sort(BLEED_DESC_COMPARISON);
             foreach (BleedDesc bleeding in bleedBuffer) {
                 stringBuilder.AppendEndOfLine();
                 if (bleeding.toBeBandaged) {
@@ -306,6 +332,54 @@ namespace GunshotWound2.Services {
 
             stringBuilder.SetDefaultColor();
             bleedBuffer.Clear();
+        }
+
+        private void CollectBleedings(ref ConvertedPed convertedPed, ref Health health) {
+            foreach (EcsEntity bleedingEntity in health.bleedingWounds) {
+                if (bleedingEntity.Has<TraumaInfo>()) {
+                    continue;
+                }
+
+                ref Bleeding bleeding = ref bleedingEntity.GetComponent<Bleeding>();
+                if (!bleeding.isProcessed) {
+                    continue;
+                }
+
+                Notifier.Color color = GetBleedingColor(ref convertedPed, ref health, ref bleeding);
+                bleedBuffer.Add(new BleedDesc(bleeding,
+                                              toBeBandaged: health.bleedingToBandage == bleedingEntity,
+                                              color));
+            }
+        }
+
+        private void CollectTraumas(ref ConvertedPed convertedPed, ref Health health, ref Traumas traumas) {
+            foreach (EcsEntity traumaEntity in traumas.traumas) {
+                if (traumaEntity.IsNullOrDisposed()) {
+                    continue;
+                }
+
+                ref TraumaInfo traumaInfo = ref traumaEntity.GetComponent<TraumaInfo>(out bool hasTraumaInfo);
+                if (!hasTraumaInfo) {
+                    continue;
+                }
+
+                ref Bleeding bleeding = ref traumaEntity.GetComponent<Bleeding>(out bool hasBleeding);
+                Notifier.Color color = hasBleeding
+                        ? GetBleedingColor(ref convertedPed, ref health, ref bleeding)
+                        : Notifier.Color.ORANGE;
+
+                bleedBuffer.Add(new BleedDesc(traumaInfo,
+                                              toBeBandaged: health.bleedingToBandage == traumaEntity,
+                                              color));
+            }
+        }
+
+        private static Notifier.Color GetBleedingColor(ref ConvertedPed convertedPed,
+                                                       ref Health health,
+                                                       ref Bleeding bleeding) {
+            return bleeding.isInternal
+                    ? Notifier.Color.RED
+                    : health.GetBleedingColor(convertedPed, bleeding.severity);
         }
 
         private void ShowInventory(ref Inventory inventory, ref CurrentlyUsingItem currentlyUsing, in Health health) {

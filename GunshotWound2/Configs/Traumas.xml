@@ -2,20 +2,22 @@
 <Traumas>
     <!--
     Example:
-    <Trauma Key="" LocKey="" Damage="" Pain="" Bleed="" Effect="" EffectMessage="" 
+    <Trauma Key="" LocKey="" Damage="" Pain="" Bleed="" InternalBleeding="" Effect="" EffectMessage="" 
     PainRateWhenMoving="" PainRateWhenRunning="" PainRateWhenAiming="" />
+    InternalBleeding: TRUE - trauma bleeding is internal (doesn't heal, can't be bandaged, blocks self-healing),
+    FALSE (default) - common bleeding. Ignored when Bleed is 0.
     -->
 
     <!-- Common -->
     <Trauma Key="LightArterialBleed" LocKey="Traumas.Penet.ArterialBleed"
-            Damage="1" Pain="5" Bleed="0.3"/>
+            Damage="1" Pain="5" Bleed="0.3" InternalBleeding="TRUE"/>
     <Trauma Key="HeavyArterialBleed" LocKey="Traumas.Penet.ArterialBleed"
-            Damage="2" Pain="10" Bleed="0.6"/>
+            Damage="2" Pain="10" Bleed="0.6" InternalBleeding="TRUE"/>
 
     <!-- Head -->
     <!-- Non-lethal -->
     <Trauma Key="NasalFracture" LocKey="Traumas.Blunt.NasalFracture"
-            Damage="1" Pain="5" Bleed="0"/>
+            Damage="1" Pain="5" Bleed="0.01"/>
     <Trauma Key="Concussion" LocKey="Traumas.Blunt.Concussion"
             Damage="1" Pain="20"
             PainRateWhenMoving="0.5" PainRateWhenRunning="1.5"/>
@@ -23,81 +25,81 @@
             Damage="2" Pain="80"
             PainRateWhenMoving="1.0" PainRateWhenRunning="3.0"/>
     <Trauma Key="BrainHematoma" LocKey="Traumas.Blunt.BrainHematoma"
-            Damage="5" Pain="30" Bleed="0.05"/>
+            Damage="5" Pain="30" Bleed="0.05" InternalBleeding="TRUE"/>
 
     <!-- Lethal -->
     <Trauma Key="SkullFracture" LocKey="Traumas.SkullFracture"
-            Damage="5" Pain="50" Bleed="0.4"
+            Damage="5" Pain="50" Bleed="0.4" InternalBleeding="TRUE"
             Effect="Head" EffectMessage="FALSE"/>
     <Trauma Key="BleedingInHead" LocKey="Traumas.BleedingInHead"
-            Damage="5" Pain="60" Bleed="0.6"
+            Damage="5" Pain="60" Bleed="0.6" InternalBleeding="TRUE"
             Effect="Head" EffectMessage="FALSE"/>
     <Trauma Key="PenetratingSkullFracture" LocKey="Traumas.Penet.CranialInjury"
-            Damage="10" Pain="100" Bleed="0.8"
+            Damage="10" Pain="100" Bleed="0.8" InternalBleeding="TRUE"
             Effect="Head" EffectMessage="FALSE"/>
 
     <!-- Neck -->
     <Trauma Key="GreatVesselBleed" LocKey="Traumas.Penet.GreatBleed"
-            Damage="5" Pain="20" Bleed="2.0"/>
+            Damage="5" Pain="20" Bleed="2.0" InternalBleeding="TRUE"/>
     <Trauma Key="NeckSpineFracture" LocKey="Traumas.NeckSpineFracture"
-            Damage="5" Pain="80" Bleed="0.02"
+            Damage="5" Pain="80" Bleed="0.02" InternalBleeding="TRUE"
             Effect="Spine"/>
     <Trauma Key="SpineFracture" LocKey="Traumas.SpineFracture"
-            Damage="5" Pain="80" Bleed="0.02"
+            Damage="5" Pain="80" Bleed="0.02" InternalBleeding="TRUE"
             Effect="Spine"/>
     <Trauma Key="TrachealInjury" LocKey="Traumas.TrachealInjury"
-            Damage="2" Pain="30" Bleed="0.1"
+            Damage="2" Pain="30" Bleed="0.1" InternalBleeding="TRUE"
             PainRateWhenMoving="0.5" PainRateWhenRunning="2.0"
             Effect="Lungs"/>
 
     <!-- Chest -->
     <Trauma Key="RibFractures" LocKey="Traumas.RibFractures"
-            Damage="1" Pain="10" Bleed="0.005"
+            Damage="1" Pain="10" Bleed="0.005" InternalBleeding="TRUE"
             PainRateWhenMoving="0.2" PainRateWhenRunning="1.0"/>
     <Trauma Key="Hemothorax" LocKey="Traumas.Blunt.Hemothorax"
-            Damage="2" Pain="20" Bleed="0.1"/>
+            Damage="2" Pain="20" Bleed="0.1" InternalBleeding="TRUE"/>
     <Trauma Key="HeartInjury" LocKey="Traumas.CardiacInjury"
-            Damage="5" Pain="100" Bleed="2.0"
+            Damage="5" Pain="100" Bleed="2.0" InternalBleeding="TRUE"
             Effect="Heart"/>
     <Trauma Key="CardiacContusion" LocKey="Traumas.Blunt.CardiacContusion"
-            Damage="3" Pain="40" Bleed="0.02"
+            Damage="3" Pain="40" Bleed="0.02" InternalBleeding="TRUE"
             PainRateWhenRunning="1.0"
             Effect="Heart"/>
     <Trauma Key="LungsInjury" LocKey="Traumas.PulmonaryInjury"
-            Damage="2" Pain="30" Bleed="0.08"
+            Damage="2" Pain="30" Bleed="0.08" InternalBleeding="TRUE"
             PainRateWhenMoving="0.3" PainRateWhenRunning="1.0"
             Effect="Lungs"/>
     <Trauma Key="Pneumothorax" LocKey="Traumas.Penet.Pneumothorax"
-            Damage="2" Pain="20" Bleed="0.05"
+            Damage="2" Pain="20" Bleed="0.05" InternalBleeding="TRUE"
             PainRateWhenMoving="0.4" PainRateWhenRunning="1.5"
             Effect="Lungs"/>
 
     <!-- Abdomen -->
     <Trauma Key="StomachInjury" LocKey="Traumas.StomachInjury"
-            Damage="2" Pain="30" Bleed="0.03"
+            Damage="2" Pain="30" Bleed="0.03" InternalBleeding="TRUE"
             PainRateWhenRunning="0.5"
             Effect="Abdomen"/>
     <Trauma Key="LiverInjury" LocKey="Traumas.LiverInjury"
-            Damage="5" Pain="40" Bleed="0.12"
+            Damage="5" Pain="40" Bleed="0.12" InternalBleeding="TRUE"
             PainRateWhenRunning="0.5"
             Effect="Abdomen"/>
     <Trauma Key="Hemoperitoneum" LocKey="Traumas.Blunt.Hemoperitoneum"
-            Damage="5" Pain="30" Bleed="0.1"
+            Damage="5" Pain="30" Bleed="0.1" InternalBleeding="TRUE"
             Effect="Abdomen"/>
 
     <!-- Pelvis -->
     <Trauma Key="BowelInjury" LocKey="Traumas.BowelInjury"
-            Damage="2" Pain="25" Bleed="0.02"
+            Damage="2" Pain="25" Bleed="0.02" InternalBleeding="TRUE"
             PainRateWhenRunning="0.5"
             Effect="Abdomen"/>
     <Trauma Key="ClosedFracturePelvis" LocKey="Traumas.ClosedFracture"
-            Damage="5" Pain="60" Bleed="0.1"
+            Damage="5" Pain="60" Bleed="0.1" InternalBleeding="TRUE"
             PainRateWhenMoving="1.5" PainRateWhenRunning="4.0"
             Effect="Legs"/>
 
     <!-- Arms -->
     <Trauma Key="ClosedFractureArm" LocKey="Traumas.ClosedFracture"
-            Damage="2" Pain="40" Bleed="0.01"
+            Damage="2" Pain="40" Bleed="0.01" InternalBleeding="TRUE"
             PainRateWhenAiming="1.0"
             Effect="Arms"/>
     <Trauma Key="DislocatedShoulder" LocKey="Traumas.Blunt.DislocShoulder"
@@ -107,7 +109,7 @@
 
     <!-- Legs -->
     <Trauma Key="ClosedFractureLeg" LocKey="Traumas.ClosedFracture"
-            Damage="5" Pain="50" Bleed="0.02"
+            Damage="5" Pain="50" Bleed="0.02" InternalBleeding="TRUE"
             PainRateWhenMoving="1.0" PainRateWhenRunning="3.0"
             Effect="Legs"/>
 </Traumas>

@@ -1,13 +1,16 @@
 namespace GunshotWound2.HealthFeature {
     using System;
+    using Configs;
     using PedsFeature;
     using Scellecs.Morpeh;
+    using TraumaFeature;
 
     public sealed class SelfHealingSystem : ILateSystem {
         private readonly SharedData sharedData;
 
         private Filter peds;
         private AspectFactory<PedWithHealth> pedWithHealthAspect;
+        private Stash<Traumas> traumasStash;
 
         public EcsWorld World { get; set; }
 
@@ -18,6 +21,7 @@ namespace GunshotWound2.HealthFeature {
         public void OnAwake() {
             peds = World.Filter.Extend<PedWithHealth>();
             pedWithHealthAspect = World.GetAspectFactory<PedWithHealth>();
+            traumasStash = World.GetStash<Traumas>();
         }
 
         public void OnUpdate(float deltaTime) {
@@ -33,12 +37,18 @@ namespace GunshotWound2.HealthFeature {
                 }
 
                 ref ConvertedPed convertedPed = ref aspect.Ped;
-                if (convertedPed.thisPed.Health + health.diff < health.max) {
-                    float selfHealingRate = convertedPed.isPlayer
-                            ? sharedData.mainConfig.playerConfig.SelfHealingRate
-                            : sharedData.mainConfig.pedsConfig.SelfHealingRate;
+                SelfHealingSettings settings = convertedPed.isPlayer
+                        ? sharedData.mainConfig.playerConfig.SelfHealing
+                        : sharedData.mainConfig.pedsConfig.SelfHealing;
 
-                    health.diff += selfHealingRate * sharedData.deltaTime;
+                int healingLimit = health.max;
+                if (traumasStash.Has(entity)) {
+                    int maxHealth = WoundConfig.ConvertHealthFromNative(health.max);
+                    healingLimit = WoundConfig.ConvertHealthToNative((int)(settings.LimitWithTraumas * maxHealth));
+                }
+
+                if (convertedPed.thisPed.Health + health.diff < healingLimit) {
+                    health.diff += settings.Rate * sharedData.deltaTime;
                 }
             }
         }

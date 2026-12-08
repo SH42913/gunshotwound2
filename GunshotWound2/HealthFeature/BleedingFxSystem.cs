@@ -49,7 +49,7 @@ namespace GunshotWound2.HealthFeature {
         private void InitFx() {
             foreach (EcsEntity entity in bleedToInit) {
                 ref Bleeding bleeding = ref bleedStash.Get(entity);
-                if (bleeding.isTrauma) {
+                if (bleeding.isInternal) {
                     continue;
                 }
 

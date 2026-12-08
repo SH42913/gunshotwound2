@@ -124,6 +124,9 @@ Re-pack only (needs a fresh `bin\…` output): `msbuild GunshotWound2\GunshotWou
     - `HitDetection` – converts GTA damage callbacks into structured hit data (`HitDetectSystem`, `WeaponHitSystem`, `MultiBulletHitSystem`, `BodyHitSystem`, `HitCleanSystem`).
     - `WoundFeature` – interprets hit data into wound entities, using configs + `ArmorChecker` and `WoundData`.
     - `TraumaFeature` – long‑term internal damage (`TraumaSystem` and per‑body‑part `*TraumaEffect` classes).
+      A trauma is its own entity with `TraumaInfo` plus optional `Bleeding` and `PainGenerator`. `Bleeding.isInternal`
+      marks internal bleeding (doesn't heal, can't be bandaged, no FX); when a bleeding heals, `BleedingSystem` removes
+      only the `Bleeding` component from a trauma entity, so the trauma itself stays.
     - `HealthFeature` – health, bleeding, self‑healing and blood FX (`HealthChangeSystem`, `BleedingSystem`, `BleedingFxSystem`, `BloodPoolFxSystem`, `SelfHealingSystem`, `TotalHealCheckSystem`).
     - `PainFeature` – pain accumulation and effects (`PainGeneratingSystem`, `AnalgesiaSystem`, `PainChangeSystem`,
       `PainkillersItemEffect` / `PainkillersEffect`). `Pain.amount` is the real pain, `Pain.analgesia` masks it:

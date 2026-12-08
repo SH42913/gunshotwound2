@@ -17,6 +17,7 @@ namespace GunshotWound2.Configs {
             public readonly float PainRateWhenMoving;
             public readonly float PainRateWhenRunning;
             public readonly float PainRateWhenAiming;
+            public readonly bool InternalBleeding;
 
             public bool CanGeneratePain => PainRateWhenMoving > 0f || PainRateWhenRunning > 0f || PainRateWhenAiming > 0f;
 
@@ -29,6 +30,7 @@ namespace GunshotWound2.Configs {
                 PainRateWhenMoving = node.GetFloat(nameof(PainRateWhenMoving));
                 PainRateWhenRunning = node.GetFloat(nameof(PainRateWhenRunning));
                 PainRateWhenAiming = node.GetFloat(nameof(PainRateWhenAiming));
+                InternalBleeding = node.GetBool(nameof(InternalBleeding), defaultValue: false);
             }
         }
 

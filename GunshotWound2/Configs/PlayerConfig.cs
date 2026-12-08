@@ -3,6 +3,7 @@
 namespace GunshotWound2.Configs {
     using System.Globalization;
     using System.Xml.Linq;
+    using HealthFeature;
     using PainFeature;
     using Utils;
 
@@ -22,7 +23,7 @@ namespace GunshotWound2.Configs {
         public float BleedHealingSpeed;
         public float PainSlowMo;
         public bool UseScreenEffects;
-        public float SelfHealingRate;
+        public SelfHealingSettings SelfHealing;
         public float RampagePainMult;
         public float AimShakingMult;
 
@@ -45,8 +46,8 @@ namespace GunshotWound2.Configs {
             UseScreenEffects = root.Element(nameof(UseScreenEffects)).GetBool();
             AimShakingMult = root.Element(nameof(AimShakingMult)).GetFloat();
             MoneyForHelmet = root.Element("HelmetCost").GetInt();
-            SelfHealingRate = root.Element(nameof(SelfHealingRate)).GetFloat();
             RampagePainMult = root.Element(nameof(RampagePainMult)).GetFloat();
+            SelfHealing = SelfHealingSettings.FromXElement(root);
         }
 
         public void Validate(MainConfig mainConfig, ILogger logger) {
@@ -54,6 +55,8 @@ namespace GunshotWound2.Configs {
                 string max = Pain.MAX_STRESS_ANALGESIA.ToString(CultureInfo.InvariantCulture);
                 logger.WriteError($"{nameof(StressAnalgesia)} must be between 0 and {max}");
             }
+
+            SelfHealing.Validate(sectionName, logger);
         }
 
         public override string ToString() {
@@ -63,6 +66,7 @@ namespace GunshotWound2.Configs {
                    + $"{nameof(PainRecoverySpeed)}: {PainRecoverySpeed.ToString(CultureInfo.InvariantCulture)}\n"
                    + $"{nameof(StressAnalgesia)}: {StressAnalgesia.ToString(CultureInfo.InvariantCulture)}\n"
                    + $"{nameof(BleedHealingSpeed)}: {BleedHealingSpeed.ToString(CultureInfo.InvariantCulture)}\n"
+                   + $"{SelfHealing.ToString()}\n"
                    + $"{nameof(PainSlowMo)}: {PainSlowMo.ToString(CultureInfo.InvariantCulture)}";
         }
     }

@@ -6,6 +6,7 @@ namespace GunshotWound2.HealthFeature {
     using GTA;
     using PedsFeature;
     using Scellecs.Morpeh;
+    using TraumaFeature;
 
     public sealed class BleedingSystem : ILateSystem {
         private readonly SharedData sharedData;
@@ -13,6 +14,7 @@ namespace GunshotWound2.HealthFeature {
         private Stash<Bleeding> bleedingStash;
         private Stash<ConvertedPed> pedsStash;
         private Stash<Health> healthStash;
+        private Stash<TraumaInfo> traumaInfoStash;
 
         private Filter bleedingWounds;
         private Filter peds;
@@ -29,6 +31,7 @@ namespace GunshotWound2.HealthFeature {
             bleedingStash = World.GetStash<Bleeding>();
             healthStash = World.GetStash<Health>();
             pedsStash = World.GetStash<ConvertedPed>();
+            traumaInfoStash = World.GetStash<TraumaInfo>();
 
             bleedingWounds = World.Filter.With<Bleeding>();
             peds = World.Filter.Extend<PedWithHealth>();
@@ -54,11 +57,13 @@ namespace GunshotWound2.HealthFeature {
 
                 foreach (EcsEntity woundEntity in health.bleedingWounds) {
                     if (!woundEntity.IsNullOrDisposed()) {
-                        World.RemoveEntity(woundEntity);
+                        DestroyBleeding(woundEntity);
                     }
                 }
 
                 health.bleedingWounds.Clear();
+                health.bleedingToBandage = null;
+                health.mostDangerousBleeding = null;
                 needCommitWorld = true;
 #if DEBUG
                 sharedData.logger.WriteInfo($"Cleaned up bleeding wounds for {pedsStash.Get(entity).name}");
@@ -74,7 +79,7 @@ namespace GunshotWound2.HealthFeature {
             foreach (EcsEntity entity in bleedingWounds) {
                 ref Bleeding bleeding = ref bleedingStash.Get(entity);
                 if (bleeding.target.IsNullOrDisposed()) {
-                    World.RemoveEntity(entity);
+                    DestroyBleeding(entity);
                     continue;
                 }
 
@@ -82,13 +87,13 @@ namespace GunshotWound2.HealthFeature {
                 ref Health health = ref healthStash.Get(bleeding.target, out bool hasHealth);
                 if (!hasHealth) {
                     sharedData.logger.WriteWarning($"Can't update bleeding {bleeding.name} at {convertedPed.name}");
-                    World.RemoveEntity(entity);
+                    DestroyBleeding(entity);
                     continue;
                 }
 
                 if (health.isDead) {
-                    health.bleedingWounds?.Remove(entity);
-                    World.RemoveEntity(entity);
+                    health.DetachBleeding(entity);
+                    DestroyBleeding(entity);
                     continue;
                 }
 
@@ -103,16 +108,24 @@ namespace GunshotWound2.HealthFeature {
 #if DEBUG
                     sharedData.logger.WriteInfo($"Bleeding {bleeding.name} at {convertedPed.name} was healed");
 #endif
-                    health.bleedingWounds.Remove(entity);
-                    World.RemoveEntity(entity);
+                    health.DetachBleeding(entity);
+                    DestroyBleeding(entity);
                     continue;
                 }
 
                 health.DealDamage(bleeding.severity * deltaTime);
 
-                if (!bleeding.isTrauma) {
+                if (!bleeding.isInternal) {
                     bleeding.severity -= health.bleedingHealRate * deltaTime;
                 }
+            }
+        }
+
+        private void DestroyBleeding(EcsEntity entity) {
+            if (traumaInfoStash.Has(entity)) {
+                bleedingStash.Remove(entity);
+            } else {
+                World.RemoveEntity(entity);
             }
         }
 
@@ -148,7 +161,7 @@ namespace GunshotWound2.HealthFeature {
                     mostDangerWound.severity = bleeding.severity;
                 }
 
-                bool ableToBandage = !bleeding.isTrauma;
+                bool ableToBandage = !bleeding.isInternal;
                 if (ableToBandage && (woundToBandage.ent.IsNullOrDisposed() || bleeding.severity > woundToBandage.severity)) {
                     woundToBandage.ent = entity;
                     woundToBandage.severity = bleeding.severity;

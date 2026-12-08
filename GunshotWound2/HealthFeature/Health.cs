@@ -54,18 +54,32 @@ namespace GunshotWound2.HealthFeature {
             return health.bleedingWounds != null && health.bleedingWounds.Count > 0;
         }
 
+        public static void DetachBleeding(this ref Health health, EcsEntity entity) {
+            health.bleedingWounds?.Remove(entity);
+            if (health.bleedingToBandage == entity) {
+                health.bleedingToBandage = null;
+            }
+
+            if (health.mostDangerousBleeding == entity) {
+                health.mostDangerousBleeding = null;
+            }
+        }
+
         public static float CalculateDeadlyBleedingThreshold(this in Health health, in ConvertedPed convertedPed) {
-            float deadlyRate = convertedPed.TotalHealth() * health.bleedingHealRate;
+            float deadlyRate = 2f * convertedPed.TotalHealth() * health.bleedingHealRate;
             return (float)Math.Sqrt(deadlyRate);
         }
 
+        private const float HALF_HEALTH_THRESHOLD_MULT = 0.70710678f;
+        private const float QUARTER_HEALTH_THRESHOLD_MULT = 0.5f;
+
         public static Notifier.Color GetBleedingColor(this in Health health, in ConvertedPed convertedPed, float severity) {
             float threshold = health.CalculateDeadlyBleedingThreshold(convertedPed);
-            if (severity > threshold) {
+            if (severity >= threshold) {
                 return Notifier.Color.RED;
-            } else if (severity > 0.5f * threshold) {
+            } else if (severity > HALF_HEALTH_THRESHOLD_MULT * threshold) {
                 return Notifier.Color.ORANGE;
-            } else if (severity > 0.25f * threshold) {
+            } else if (severity > QUARTER_HEALTH_THRESHOLD_MULT * threshold) {
                 return Notifier.Color.YELLOW;
             } else {
                 return Notifier.Color.COMMON;

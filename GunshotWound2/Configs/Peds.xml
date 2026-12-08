@@ -49,7 +49,7 @@
     <!-- Peds will get random ShootRate between Min and Max.
     If you want to use default game ShootRate, set any to -1. -->
 
-    <SelfHealingRate Value="0.015"/>
+    <SelfHealing Rate="0.015" LimitWithTraumas="0.2"/>
     <!-- Same as for player -->
 
     <PainRecoverySpeed Value="0.5"/>
